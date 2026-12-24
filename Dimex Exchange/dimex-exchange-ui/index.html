@@ -1,185 +1,521 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Dimex Exchange — Market Watch</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DimeX Exchange — Market Watch</title>
   <style>
-    :root{--bg:#0b0f17;--card:#121826;--line:#1f293d;--text:#e6edf7;--muted:#8fa0b8;--accent:#38bdf8;--up:#22c55e;--down:#ef4444;--gold:#f59e0b}
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-    header{position:sticky;top:0;z-index:30;background:rgba(11,15,23,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-    .hdr-top{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}
-    .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;text-decoration:none;color:var(--text);white-space:nowrap}
-    .brand img{width:26px;height:26px;border-radius:50%;object-fit:cover;background:#1e293b;border:1px solid rgba(245,158,11,.45)}
-    .hdr-nav{max-width:1280px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:0 14px 10px;scrollbar-width:none}
-    .hdr-nav::-webkit-scrollbar{display:none}
-    .nav-btn,.btn{border:1px solid var(--line);background:var(--card);color:var(--text);padding:7px 11px;border-radius:9px;font-size:12px;cursor:pointer;white-space:nowrap;flex:0 0 auto}
-    .nav-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(56,189,248,.12)}
-    .btn.primary{background:var(--accent);color:#061018;border-color:var(--accent);font-weight:700}
-    main{max-width:1280px;margin:0 auto;padding:14px}
-    .hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(135deg,#111827,#0d1320);flex-wrap:wrap}
-    .hero-left{display:flex;align-items:center;gap:10px;min-width:0}
-    .globe{width:38px;height:38px;border-radius:50%;border:1px solid rgba(56,189,248,.45);display:grid;place-items:center;font-size:18px;flex:0 0 38px;background:radial-gradient(circle at 30% 30%,rgba(56,189,248,.25),transparent 70%)}
-    .muted{color:var(--muted);font-size:12px}
-    .section-title{margin:16px 0 8px;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-    .trending-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-    .trend-card{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:5px;min-width:0}
-    .trend-card:hover{border-color:var(--accent)}
-    .row-flex{display:flex;align-items:center;gap:7px;min-width:0}
-    .token-logo{width:22px;height:22px;border-radius:50%;object-fit:cover;background:#1e293b;flex:0 0 22px}
-    .pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
-    .pill{white-space:nowrap;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:12px;cursor:pointer;flex:0 0 auto}
-    .pill.active{background:rgba(56,189,248,.14);color:var(--accent);border-color:var(--accent)}
-    .table-wrap{border:1px solid var(--line);border-radius:12px;overflow-x:auto;background:var(--card)}
-    table{width:100%;border-collapse:collapse;font-size:13px}
-    th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-    th{color:var(--muted);font-weight:600;background:#0e1420}
-    tbody tr{cursor:pointer}
-    tbody tr:hover{background:rgba(56,189,248,.06)}
-    .star{background:none;border:none;color:var(--muted);font-size:15px;cursor:pointer;padding:0}
-    .star.on{color:var(--gold)}
-    .up{color:var(--up)}.down{color:var(--down)}
-    .panel{max-width:560px;margin:10px auto;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
-    input,select{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:#0b0f17;color:var(--text);font-size:13px}
-    .detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:10px}
-    .stat{border:1px solid var(--line);background:#0b0f17;border-radius:9px;padding:10px}
-    .hidden{display:none!important}
-  
-    table{table-layout:fixed;width:100%}
-    th,td{padding:8px 6px;font-size:12px;overflow:hidden;text-overflow:ellipsis}
-    .col-rank{width:42px;text-align:center}
-    .rank-stack{display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1}
-    .asset-stack{display:flex;flex-direction:column;gap:3px;min-width:0}
-    .asset-top{display:flex;align-items:center;gap:6px;min-width:0}
-    .asset-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .asset-sub{display:flex;align-items:center;gap:5px;min-width:0}
-    .asset-sub .pill{padding:2px 7px;font-size:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-    .col-price{width:76px;text-align:right}
-    .col-vol{width:72px;text-align:right}
-    .col-chg{width:64px;text-align:right}
-    @media (min-width:768px){
-      table{table-layout:auto}
-      th,td{padding:10px 12px;font-size:13px}
-      .col-rank{width:64px}
-      .col-price,.col-vol,.col-chg{width:auto}
+    :root {
+      --bg: #0b0f17;
+      --card: #121826;
+      --line: #1f293d;
+      --text: #e6edf7;
+      --muted: #8fa0b8;
+      --accent: #38bdf8;
+      --up: #22c55e;
+      --down: #ef4444;
+      --gold: #f59e0b;
     }
 
-  
-    @media (max-width:767px){
-      table{table-layout:fixed;width:100%}
-      th,td{padding:8px 6px;font-size:12px}
-      .col-rank{width:38px}
-      .col-price{width:118px;text-align:right}
-      .col-vol,.col-chg{display:none}
-      .asset-sub{flex-wrap:wrap;gap:4px}
-      .asset-sub .pill{padding:1px 6px;font-size:10px}
-    }
-    .price-stack{display:flex;flex-direction:column;align-items:flex-end;gap:2px;line-height:1.15}
-    .price-main{font-weight:700;white-space:nowrap}
-    .price-sub{display:flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap}
-    .price-vol{color:var(--muted)}
-
-  /* clean-vol */
-
-    @media (max-width:767px){
-      .col-rank{width:34px}
-      .col-price{width:112px;text-align:right}
-      .price-stack{display:flex;flex-direction:column;align-items:flex-end;gap:2px;line-height:1.15}
-      .price-main{font-weight:700;font-size:12px;white-space:nowrap}
-      .price-vol{font-size:10px;color:var(--muted);white-space:nowrap}
-      .price-chg{font-size:11px;font-weight:600;white-space:nowrap}
+    * {
+      box-sizing: border-box;
     }
 
-/* /clean-vol */
-  
-    .token-badge{width:22px;height:22px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:#1e293b;color:#e2e8f0;border:1px solid var(--line);flex:0 0 22px;letter-spacing:-0.02em}
-    .token-badge.lg{width:34px;height:34px;font-size:11px;flex:0 0 34px}
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
 
-  /* DIMEX_TREND_TABS */
-    .trend-tabs{display:flex;gap:6px;margin-bottom:8px}
-    .trend-tab{padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;font-size:12px;font-weight:600;cursor:pointer}
-    .trend-tab.active{border-color:var(--accent);background:rgba(59,130,246,.16)}
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 15, 23, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hdr-top,
+    .hdr-nav {
+      max-width: 1280px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+    }
+
+    .hdr-top {
+      justify-content: space-between;
+    }
+
+    .hdr-nav {
+      overflow: auto;
+      padding-top: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .brand img {
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+    }
+
+    .nav-btn,
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-btn.active,
+    .pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #061018;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    main {
+      max-width: 1280px;
+      margin: auto;
+      padding: 14px;
+    }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: linear-gradient(135deg, #111827, #0d1320);
+      flex-wrap: wrap;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .section-title {
+      margin: 16px 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .trending-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .trend-card,
+    .panel,
+    .stat {
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .trend-card {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .row-flex {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .pills {
+      display: flex;
+      gap: 6px;
+      overflow: auto;
+      padding-bottom: 6px;
+    }
+
+    .pill {
+      white-space: nowrap;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .table-wrap {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: auto;
+      background: var(--card);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      table-layout: fixed;
+    }
+
+    th,
+    td {
+      padding: 9px 7px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    th {
+      color: var(--muted);
+      background: #0e1420;
+    }
+
+    tbody tr {
+      cursor: pointer;
+    }
+
+    tbody tr:hover {
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .col-rank {
+      width: 42px;
+      text-align: center;
+    }
+
+    .col-price {
+      width: 120px;
+      text-align: right;
+    }
+
+    .col-vol,
+    .col-chg {
+      display: none;
+      text-align: right;
+    }
+
+    .token-logo,
+    .token-badge {
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex: 0 0 25px;
+    }
+
+    .token-badge {
+      display: inline-grid;
+      place-items: center;
+      background: #1e293b;
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .asset-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .asset-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .asset-name {
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .asset-sub {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .price-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+
+    .up {
+      color: var(--up);
+    }
+
+    .down {
+      color: var(--down);
+    }
+
+    .star {
+      border: 0;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .star.on {
+      color: var(--gold);
+    }
+
+    .panel {
+      max-width: 650px;
+      margin: 10px auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel.wide {
+      max-width: 960px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: #0b0f17;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .detail-grid,
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+    }
+
+    .stat {
+      background: #0b0f17;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .trend-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .trend-tab {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .trend-tab.active {
+      border-color: var(--accent);
+    }
+
+    .wallet-shell {
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .wallet-tabs {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .wallet-tab.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .wallet-address {
+      font: 12px ui-monospace, monospace;
+      word-break: break-all;
+      padding: 9px;
+      background: #0b0f17;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .asset-row,
+    .network-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 4px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .asset-row:last-child,
+    .network-row:last-child {
+      border-bottom: 0;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: #020617d9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-card {
+      width: min(760px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .status {
+      font-size: 12px;
+      color: #fbbf24;
+      min-height: 17px;
+    }
+
+    .danger {
+      color: #f87171;
+    }
+
+    .success {
+      color: #4ade80;
+    }
+
+    @media (min-width: 768px) {
+      .col-vol,
+      .col-chg {
+        display: table-cell;
+      }
+
+      .col-price {
+        width: auto;
+      }
+
+      th,
+      td {
+        padding: 10px 12px;
+      }
+
+      .trending-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 767px) {
+      .col-vol,
+      .col-chg {
+        display: none;
+      }
+
+      .col-rank {
+        width: 36px;
+      }
+
+      .col-price {
+        width: 116px;
+      }
+
+      .hdr-nav {
+        scrollbar-width: none;
+      }
+    }
   </style>
-
-<script id="dmxc-clean-ui-patch">
-(function () {
-  const FALLBACK_LOGO = "/storage/logos/networks/dimex.svg";
-  window.dmxcCleanName = function (name, symbol) {
-    const sym = String(symbol || "").trim().toUpperCase();
-    let n = String(name || "").trim().replace(/\s+Native$/i, "").trim();
-    if (!n || n.toUpperCase() === sym) return "";
-    return n;
-  };
-  window.dmxcFmtUsd = function (v) {
-    const n = Number(v || 0);
-    if (!Number.isFinite(n) || n <= 0) return "$0.00";
-    if (n >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
-    if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
-    if (n >= 1e3) return "$" + (n / 1e3).toFixed(2) + "K";
-    if (n < 0.01) return "$" + n.toExponential(2);
-    return "$" + n.toFixed(n < 1 ? 4 : 2);
-  };
-  window.dmxcPickLogo = function (item) {
-    const raw = String((item && (item.logo || item.tokenLogo || item.networkLogo || item.logo_url)) || "").trim();
-    if (raw.startsWith("/storage/") || raw.startsWith("https://") || raw.startsWith("http://")) return raw;
-    return FALLBACK_LOGO;
-  };
-})();
-</script>
-<style id="dmxc-clean-ui-style">
-  img[src*="/storage/"], .dx-logo, .mw-logo, .trend-logo {
-    width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
-  }
-  .dx-sub-row { display:flex; align-items:center; gap:6px; font-size:11px; opacity:0.85; }
-  .dx-net-pill { padding:1px 6px; border-radius:6px; background:rgba(255,255,255,0.08); font-size:10px; }
-  .dx-up { color:#16c784; }
-  .dx-down { color:#ea3943; }
-</style>
-
 </head>
 <body>
   <header>
     <div class="hdr-top">
-      <a class="brand" href="#home" onclick="navigate('home');return false;">
-        <img id="brandLogo" src="./assets/dimex-logo.png" onerror="this.onerror=null;this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><circle cx=%2232%22 cy=%2232%22 r=%2230%22 fill=%22%23f59e0b%22/><text x=%2232%22 y=%2240%22 font-size=%2222%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%230b0f17%22>DX</text></svg>'" alt="Dimex" />
-        <span>Dimex Exchange</span>
+      <a class="brand" href="#home" onclick="navigate('home');return false">
+        <img src="./assets/dimex-logo.png" onerror="this.style.display='none'" alt="DimeX">
+        <span>DimeX Exchange</span>
       </a>
-      <button class="btn primary" id="walletBtn" onclick="connectWallet()">Connect Wallet</button>
+      <button type="button" class="btn primary" id="walletBtn" onclick="connectWallet()">Connect External Wallet</button>
     </div>
     <nav class="hdr-nav">
-      <button class="nav-btn active" data-route="home" onclick="navigate('home')">Home</button>
-      <button class="nav-btn" data-route="swap" onclick="navigate('swap')">Swap</button>
-      <button class="nav-btn" data-route="liquidity" onclick="navigate('liquidity')">Liquidity</button>
-      <button class="nav-btn" data-route="orderbook" onclick="navigate('orderbook')">Orderbook</button>
-      <button class="nav-btn" data-route="account" onclick="navigate('account')">My Account</button>
+      <button type="button" class="nav-btn active" data-route="home" onclick="navigate('home')">Market Watch</button>
+      <button type="button" class="nav-btn" data-route="swap" onclick="navigate('swap')">Swap</button>
+      <button type="button" class="nav-btn" data-route="liquidity" onclick="navigate('liquidity')">Liquidity</button>
+      <button type="button" class="nav-btn" data-route="orderbook" onclick="navigate('orderbook')">Orderbook</button>
+      <button type="button" class="nav-btn" data-route="account" onclick="navigate('account')">My Account</button>
     </nav>
   </header>
 
   <main>
     <section id="view-home">
       <div class="hero">
-        <div class="hero-left">
-          <div class="globe">🌐</div>
-          <div>
-            <div style="font-weight:700;font-size:14px">Market Watch</div>
-            <div class="muted">Tap any asset for details & swap</div>
-          </div>
+        <div>
+          <b>🌐 Market Watch</b>
+          <div class="muted">Tap any asset for details and swap</div>
         </div>
         <select id="pageSizeSelect" onchange="state.pageSize=Number(this.value);state.page=1;renderTable()" style="width:auto">
-          <option value="50" selected>50 / page</option>
-          <option value="70">70 / page</option>
-          <option value="100">100 / page</option>
+          <option>50</option>
+          <option>70</option>
+          <option>100</option>
         </select>
-        <div id="dmxc-mw-search-wrap" style="display:flex;align-items:center;gap:8px;margin-left:auto;">
-          <input id="dmxc-token-search-input" type="text" placeholder="Token Search (0x... / Symbol)" style="width:190px;padding:7px 10px;border-radius:10px;background:#0d1726;color:#f8fafc;border:1px solid #2b4263;font-size:12px;" />
-          <button id="dmxc-token-add-btn" type="button" onclick="window.dmxcOpenTokenPopup()" style="padding:7px 12px;border-radius:10px;border:none;background:#16a34a;color:#fff;font-weight:700;font-size:12px;cursor:pointer;">Add</button>
+        <div class="row-flex" style="margin-left:auto">
+          <input id="dmxc-token-search-input" placeholder="Token Search (contract / symbol)" style="width:190px">
+          <button type="button" class="btn" onclick="dmxcOpenTokenPopup()">Add Token</button>
         </div>
       </div>
 
       <div class="section-title">
         <span>🔥 Trending Top 10</span>
-        <span class="muted" id="feedStatus">Loading...</span>
+        <span class="muted" id="feedStatus">Loading…</span>
       </div>
       <div class="trend-tabs" id="trendTabs">
         <button type="button" class="trend-tab active" data-mode="volume" onclick="setTrendMode('volume')">Volume</button>
@@ -190,13 +526,13 @@
       <div class="section-title">
         <span>All Assets</span>
         <div class="row-flex">
-          <button class="pill" id="watchlistToggle" onclick="state.onlyWatch=!state.onlyWatch;this.classList.toggle('active',state.onlyWatch);renderTable()">★ Watchlist</button>
-          <input id="searchInput" placeholder="Search..." oninput="state.search=this.value.trim().toLowerCase();state.page=1;renderTable()" style="width:150px;padding:6px 10px" />
+          <button type="button" class="pill" id="watchlistToggle" onclick="state.onlyWatch=!state.onlyWatch;this.classList.toggle('active',state.onlyWatch);renderTable()">★ Watchlist</button>
+          <input id="searchInput" placeholder="Search…" oninput="state.search=this.value.trim().toLowerCase();state.page=1;renderTable()" style="width:145px">
         </div>
       </div>
       <div class="pills" id="networkPills"></div>
 
-      <div class="table-wrap" style="margin-top:8px">
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>
@@ -210,169 +546,289 @@
           <tbody id="marketBody"></tbody>
         </table>
       </div>
+
       <div class="row-flex" style="justify-content:space-between;margin-top:10px">
         <span class="muted" id="pageInfo"></span>
         <div class="row-flex">
-          <button class="btn" onclick="if(state.page>1){state.page--;renderTable()}">Prev</button>
-          <button class="btn" onclick="state.page++;renderTable()">Next</button>
+          <button type="button" class="btn" onclick="if(state.page>1){state.page--;renderTable()}">Prev</button>
+          <button type="button" class="btn" onclick="state.page++;renderTable()">Next</button>
         </div>
       </div>
     </section>
 
     <section id="view-detail" class="hidden">
-      <button class="btn" onclick="navigate('home')">← Back</button>
-      <div class="panel" style="max-width:960px;margin-top:10px" id="detailPanel"></div>
+      <button type="button" class="btn" onclick="navigate('home')">← Back</button>
+      <div class="panel wide" id="detailPanel"></div>
     </section>
 
     <section id="view-swap" class="hidden">
-      <div class="panel" style="display:flex;flex-direction:column;gap:12px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="panel">
+        <div class="row-flex" style="justify-content:space-between">
           <h2 style="margin:0;font-size:18px">Swap</h2>
-          <span id="swap-quote-meta" class="muted" style="font-size:12px">Select tokens from Market Watch</span>
+          <span class="muted" id="swap-quote-meta">Select tokens from Market Watch</span>
         </div>
-
-        <div style="border:1px solid var(--line);border-radius:12px;padding:12px;background:#0b0f17;display:flex;flex-direction:column;gap:8px">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span class="muted" style="font-size:12px">From</span>
-            <span id="swap-from-net-badge" class="muted" style="font-size:12px">Ethereum (1)</span>
+        <div class="stat">
+          <div class="muted">From · <span id="swap-from-net-badge">Select network</span></div>
+          <div class="row-flex">
+            <button type="button" class="btn" id="btn-swap-from-picker">Select Token</button>
+            <input id="swapFromAmt" type="number" min="0" step="any" placeholder="0.00">
           </div>
-          <div style="display:flex;gap:10px;align-items:center">
-            <button id="btn-swap-from-picker" type="button" class="btn" style="min-width:160px;text-align:left">Select Token</button>
-            <input id="swapFromAmt" type="number" step="any" min="0" placeholder="0.00" style="flex:1" />
-          </div>
-          <div id="swap-from-addr" class="muted" style="font-size:11px;word-break:break-all"></div>
+          <div class="muted" id="swap-from-addr"></div>
         </div>
-
-        <div style="display:flex;justify-content:center">
-          <button id="btn-swap-flip" type="button" class="btn" style="padding:6px 14px">⇅ Flip</button>
+        <div style="text-align:center">
+          <button type="button" class="btn" id="btn-swap-flip">⇅ Flip</button>
         </div>
-
-        <div style="border:1px solid var(--line);border-radius:12px;padding:12px;background:#0b0f17;display:flex;flex-direction:column;gap:8px">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span class="muted" style="font-size:12px">To</span>
-            <span id="swap-to-net-badge" class="muted" style="font-size:12px">Ethereum (1)</span>
+        <div class="stat">
+          <div class="muted">To · <span id="swap-to-net-badge">Select network</span></div>
+          <div class="row-flex">
+            <button type="button" class="btn" id="btn-swap-to-picker">Select Token</button>
+            <input id="swapToAmtPreview" readonly placeholder="Estimated output">
           </div>
-          <div style="display:flex;gap:10px;align-items:center">
-            <button id="btn-swap-to-picker" type="button" class="btn" style="min-width:160px;text-align:left">Select Token</button>
-            <input id="swapToAmtPreview" type="text" readonly placeholder="Estimated output" style="flex:1;opacity:.85" />
-          </div>
-          <div id="swap-to-addr" class="muted" style="font-size:11px;word-break:break-all"></div>
+          <div class="muted" id="swap-to-addr"></div>
         </div>
-
-        <button id="btn-swap-submit" type="button" class="btn primary">Swap Now</button>
+        <button type="button" class="btn primary" id="btn-swap-submit">Swap Now</button>
       </div>
 
-      <div id="dmxc-swap-picker-modal" class="hidden" style="position:fixed;inset:0;z-index:9999;background:rgba(4,8,15,.82);display:flex;align-items:center;justify-content:center;padding:14px">
-        <div class="panel" style="width:min(760px,100%);max-height:86vh;display:flex;flex-direction:column;gap:10px;overflow:hidden">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <div>
-              <h3 id="swap-picker-title" style="margin:0;font-size:16px">Select Token</h3>
-              <div class="muted" style="font-size:12px">Choose Network first, then Token from Market Watch</div>
-            </div>
-            <button id="btn-swap-picker-close" type="button" class="btn">✕</button>
+      <div id="dmxc-swap-picker-modal" class="modal hidden">
+        <div class="modal-card">
+          <div class="row-flex" style="justify-content:space-between">
+            <h3 id="swap-picker-title">Select Token</h3>
+            <button type="button" class="btn" id="btn-swap-picker-close">Close</button>
           </div>
-
-          <div style="display:flex;flex-direction:column;gap:6px">
-            <label class="muted" style="font-size:12px">Network</label>
-            <div id="swap-picker-networks" style="display:flex;gap:6px;flex-wrap:wrap;max-height:86px;overflow:auto;padding-bottom:2px"></div>
-          </div>
-
-          <input id="swap-picker-search" type="search" placeholder="Search symbol, name, chain, or 0x address..." />
-
-          <div id="swap-picker-list" style="display:flex;flex-direction:column;gap:6px;overflow:auto;padding-right:2px"></div>
+          <div class="muted">Choose network, then token</div>
+          <div id="swap-picker-networks" class="pills"></div>
+          <input id="swap-picker-search" placeholder="Search symbol, name, network or contract">
+          <div id="swap-picker-list"></div>
         </div>
       </div>
     </section>
 
     <section id="view-liquidity" class="hidden">
       <div class="panel">
-        <h2 style="margin:0;font-size:18px">Liquidity Pool</h2>
+        <h2 style="margin:0">Liquidity Pool</h2>
         <div class="row-flex">
-          <button class="btn primary" id="liqAddTab" onclick="setLiqMode('add')">Add</button>
-          <button class="btn" id="liqRemTab" onclick="setLiqMode('remove')">Remove</button>
+          <button type="button" class="btn primary" id="liqAddTab" onclick="setLiqMode('add')">Add</button>
+          <button type="button" class="btn" id="liqRemTab" onclick="setLiqMode('remove')">Remove</button>
         </div>
-        <input id="liqPair" placeholder="Pair (e.g., DMXC / USDT)" />
-        <input id="liqAmtA" type="number" placeholder="Amount A" />
-        <input id="liqAmtB" type="number" placeholder="Amount B (for Add)" />
-        <button class="btn primary" id="liqSubmitBtn" onclick="alert('Connect wallet for liquidity action.')">Add Liquidity</button>
+        <input id="liqPair" placeholder="Pair">
+        <input id="liqAmtA" type="number" placeholder="Amount A">
+        <input id="liqAmtB" type="number" placeholder="Amount B">
+        <button type="button" class="btn primary" id="liqSubmitBtn" onclick="alert('Connect a supported wallet and liquidity backend first.')">Add Liquidity</button>
       </div>
     </section>
 
     <section id="view-orderbook" class="hidden">
       <div class="panel">
-        <h2 style="margin:0;font-size:18px">Orderbook — Account Sign-In</h2>
-        <input id="obEmail" type="email" placeholder="Email" />
-        <input id="obPass" type="password" placeholder="Password" />
-        <button class="btn primary" onclick="authLogin('ob')">Sign In</button>
+        <h2 style="margin:0">Orderbook — Account Sign-In</h2>
+        <input id="obEmail" type="email" placeholder="Email">
+        <input id="obPass" type="password" placeholder="Password">
+        <button type="button" class="btn primary" onclick="authLogin('ob')">Sign In</button>
         <div class="muted" id="obStatus"></div>
       </div>
     </section>
 
     <section id="view-account" class="hidden">
-      <div class="panel">
-        <h2 style="margin:0;font-size:18px">My Account</h2>
-        <input id="accEmail" type="email" placeholder="Email" />
-        <input id="accPass" type="password" placeholder="Password" />
-        <button class="btn primary" onclick="authLogin('acc')">Login</button>
-        <div class="muted" id="accStatus"></div>
+      <div class="wallet-shell">
+        <div class="row-flex" style="justify-content:space-between">
+          <div>
+            <h2 style="margin:0;font-size:19px">My DimeX Wallet</h2>
+            <div class="muted">Multi-chain wallet · EVM and Non-EVM coin families</div>
+          </div>
+          <button type="button" class="btn" id="walletLogout" onclick="walletLogout()" style="display:none">Lock</button>
+        </div>
+
+        <div id="wallet-auth">
+          <div class="wallet-grid" style="margin-top:14px">
+            <div class="stat">
+              <b>Continue with Email</b>
+              <div class="muted">Enter the email identity associated with your wallet.</div>
+              <input id="walletEmail" type="email" placeholder="Email address" style="margin-top:8px">
+              <input id="walletMobile" type="tel" placeholder="Mobile number (first setup)" style="margin-top:8px">
+              <input id="walletPin" inputmode="numeric" maxlength="6" type="password" placeholder="6-digit PIN" style="margin-top:8px">
+              <div class="row-flex" style="margin-top:8px">
+                <button type="button" class="btn primary" onclick="walletUnlock()">Unlock / Continue</button>
+                <button type="button" class="btn" onclick="showWalletSetup('create')">New Wallet</button>
+                <button type="button" class="btn" onclick="showWalletSetup('import')">Import Seed</button>
+              </div>
+            </div>
+            <div class="stat">
+              <b>Wallet security</b>
+              <p class="muted">PIN and wallet secrets must be verified and stored by the authenticated backend. This page does not save PINs, seed phrases or private keys in browser storage.</p>
+              <div class="status" id="walletAuthStatus">Wallet backend integration is required for secure login and account ownership.</div>
+            </div>
+          </div>
+
+          <div id="wallet-setup" class="stat hidden" style="margin-top:10px">
+            <div class="row-flex" style="justify-content:space-between">
+              <b id="wallet-setup-title">Create wallet</b>
+              <button type="button" class="btn" onclick="hideWalletSetup()">Close</button>
+            </div>
+            <div id="wallet-create-fields">
+              <label class="muted"><input id="walletTerms" type="checkbox" style="width:auto"> I agree to the Terms &amp; Conditions.</label>
+              <input id="walletNewPin" type="password" inputmode="numeric" maxlength="6" placeholder="Create 6-digit PIN">
+              <input id="walletNewPin2" type="password" inputmode="numeric" maxlength="6" placeholder="Confirm 6-digit PIN">
+            </div>
+            <div id="wallet-import-fields" class="hidden">
+              <textarea id="walletSeedInput" rows="3" placeholder="Enter your recovery seed phrase"></textarea>
+              <input id="walletImportPin" type="password" inputmode="numeric" maxlength="6" placeholder="Set 6-digit PIN">
+            </div>
+            <button type="button" class="btn primary" style="margin-top:10px" onclick="submitWalletSetup()">Continue</button>
+            <div class="status" id="walletSetupStatus"></div>
+          </div>
+        </div>
+
+        <div id="wallet-dashboard" class="hidden">
+          <div class="wallet-grid" style="margin-top:14px">
+            <div class="stat">
+              <div class="muted">Total Wallet Balance</div>
+              <div class="row-flex">
+                <strong id="walletTotal" style="font-size:25px">$—</strong>
+                <select id="walletCurrency" style="width:90px">
+                  <option>USD</option>
+                  <option>EUR</option>
+                  <option>GBP</option>
+                  <option>INR</option>
+                </select>
+              </div>
+              <div class="muted">Total is shown only when balance data is returned by the wallet backend.</div>
+            </div>
+            <div class="stat">
+              <div class="muted">Wallet identity</div>
+              <b id="walletIdentity">—</b>
+              <div class="muted" id="walletMobileLabel"></div>
+              <div class="muted">Wallet ID: <span id="walletIdLabel">—</span></div>
+            </div>
+          </div>
+
+          <div class="wallet-tabs" style="margin:12px 0">
+            <button type="button" class="btn wallet-tab active" data-wtab="assets" onclick="walletTab('assets')">Assets</button>
+            <button type="button" class="btn wallet-tab" data-wtab="receive" onclick="walletTab('receive')">Receive</button>
+            <button type="button" class="btn wallet-tab" data-wtab="send" onclick="walletTab('send')">Send</button>
+            <button type="button" class="btn wallet-tab" data-wtab="swap" onclick="walletTab('swap')">Swap</button>
+            <button type="button" class="btn wallet-tab" data-wtab="history" onclick="walletTab('history')">History</button>
+            <button type="button" class="btn wallet-tab" data-wtab="security" onclick="walletTab('security')">Security</button>
+            <button type="button" class="btn" onclick="openManageCoins()">Manage Coins</button>
+          </div>
+
+          <div id="wallet-tab-assets" class="stat">
+            <div class="row-flex" style="justify-content:space-between">
+              <b>Coin Watch</b>
+              <button type="button" class="btn" onclick="refreshWalletData()">Refresh</button>
+            </div>
+            <div id="walletAssets"><div class="muted">Load wallet configuration to list supported assets.</div></div>
+          </div>
+
+          <div id="wallet-tab-receive" class="stat hidden">
+            <b>Receive</b>
+            <div class="wallet-grid">
+              <div><label class="muted">Network</label><select id="receiveNetwork"></select></div>
+              <div><label class="muted">Coin / Token</label><select id="receiveAsset"></select></div>
+            </div>
+            <div class="wallet-address" id="receiveAddress">Select a network to request its receive address.</div>
+            <div class="row-flex">
+              <button type="button" class="btn" onclick="copyReceiveAddress()">Copy Address</button>
+              <button type="button" class="btn primary" onclick="requestReceiveAddress()">Get Receive Address</button>
+            </div>
+            <div class="status" id="receiveStatus"></div>
+          </div>
+
+          <div id="wallet-tab-send" class="stat hidden">
+            <b>Send</b>
+            <div class="wallet-grid">
+              <div><label class="muted">Network</label><select id="sendNetwork"></select></div>
+              <div><label class="muted">Asset</label><select id="sendAsset"></select></div>
+              <div><label class="muted">Recipient address</label><input id="sendTo" placeholder="Destination address"></div>
+              <div><label class="muted">Amount</label><input id="sendAmount" type="number" min="0" step="any" placeholder="Amount"></div>
+            </div>
+            <button type="button" class="btn primary" onclick="walletSend()">Review &amp; Send</button>
+            <div class="status" id="sendStatus"></div>
+            <pre id="sendResult" class="wallet-address"></pre>
+          </div>
+
+          <div id="wallet-tab-swap" class="stat hidden">
+            <b>Swap</b>
+            <p class="muted">Uses the existing DimeX Exchange Swap integration. Select assets in the main Swap page; provider routing remains in the existing swap module.</p>
+            <button type="button" class="btn primary" onclick="navigate('swap')">Open Exchange Swap</button>
+          </div>
+
+          <div id="wallet-tab-history" class="stat hidden">
+            <b>Transaction History</b>
+            <div id="walletHistory" class="muted">History endpoint not loaded.</div>
+            <button type="button" class="btn" onclick="loadWalletHistory()">Refresh History</button>
+          </div>
+
+          <div id="wallet-tab-security" class="stat hidden">
+            <b>Wallet Security</b>
+            <p class="muted">Seed phrase and private key reveal must be PIN-gated by the backend. Never reveal or store them in page JavaScript or localStorage.</p>
+            <button type="button" class="btn" onclick="alert('Seed phrase / private key reveal requires a verified, PIN-gated backend endpoint.')">Reveal Recovery Details</button>
+            <div class="muted">Wallet address and network-specific key handling must follow the correct coin-family derivation.</div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
+  <div id="tokenModal" class="modal hidden">
+    <div class="modal-card" style="max-width:440px">
+      <div class="row-flex" style="justify-content:space-between">
+        <b>Token Preview</b>
+        <button type="button" class="btn" onclick="closeTokenModal()">Close</button>
+      </div>
+      <div id="tokenPreview" class="stat" style="margin-top:10px"></div>
+      <div class="status" id="tokenStatus"></div>
+      <button type="button" class="btn primary" onclick="confirmTokenAdd()">Add Token</button>
+    </div>
+  </div>
+
+  <div id="manageCoinsModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="row-flex" style="justify-content:space-between">
+        <b>Manage Coins &amp; Networks</b>
+        <button type="button" class="btn" onclick="closeManageCoins()">Done</button>
+      </div>
+      <input id="manageCoinSearch" placeholder="Search networks or tokens" oninput="renderManageCoins()" style="margin:10px 0">
+      <div id="manageCoinList"></div>
+    </div>
+  </div>
+
   <script>
     const state = {
-      route: 'home', network: 'ALL', onlyWatch: false, search: '',
-      page: 1, pageSize: 50, items: [],
+      route: 'home',
+      network: 'ALL',
+      onlyWatch: false,
+      search: '',
+      page: 1,
+      pageSize: 50,
+      items: [],
       watchlist: new Set(JSON.parse(localStorage.getItem('dmxc_watch') || '[]')),
       walletAddress: ''
     };
-    const ROUTES = ['home','detail','swap','liquidity','orderbook','account'];
+
+    const ROUTES = ['home', 'detail', 'swap', 'liquidity', 'orderbook', 'account'];
+    const $ = (id) => document.getElementById(id);
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[m]));
+
     const normSym = (s) => {
-      const u = String(s || '').toUpperCase().trim();
-      return (u === 'DMX' || u === 'DIMEX') ? 'DMXC' : u;
+      const u = String(s || '').trim().toUpperCase();
+      return u === 'DMX' || u === 'DIMEX' ? 'DMXC' : u;
     };
-    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
     function navigate(route) {
       state.route = ROUTES.includes(route) ? route : 'home';
-      location.hash = '#' + state.route;
-      for (const r of ROUTES) document.getElementById('view-' + r).classList.toggle('hidden', r !== state.route);
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.route === state.route));
-    }
-
-    async function connectWallet() {
-      if (!window.ethereum) { alert('No EVM wallet detected.'); return; }
-      const accts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-      state.walletAddress = accts[0] || '';
-      document.getElementById('walletBtn').textContent = state.walletAddress
-        ? state.walletAddress.slice(0,6) + '...' + state.walletAddress.slice(-4) : 'Connect Wallet';
-    }
-
-    function setLiqMode(mode) {
-      const isAdd = mode === 'add';
-      document.getElementById('liqAddTab').className = isAdd ? 'btn primary' : 'btn';
-      document.getElementById('liqRemTab').className = !isAdd ? 'btn primary' : 'btn';
-      document.getElementById('liqAmtB').classList.toggle('hidden', !isAdd);
-      document.getElementById('liqSubmitBtn').textContent = isAdd ? 'Add Liquidity' : 'Remove Liquidity';
-    }
-
-    function toggleWatch(id, ev) {
-      ev.stopPropagation();
-      if (state.watchlist.has(id)) state.watchlist.delete(id); else state.watchlist.add(id);
-      localStorage.setItem('dmxc_watch', JSON.stringify([...state.watchlist]));
-      renderTable();
-    }
-
-            function renderTokenIcon(item, sizeClass = '') {
-      const sym = normSym(item.symbol || 'TKN');
-      const badge = `<span class="token-badge ${sizeClass}">${esc(sym.slice(0, 4))}</span>`;
-      if (sym === 'DMXC') {
-        return `<img class="token-logo ${sizeClass}" src="./assets/dimex-logo.png" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'token-badge ${sizeClass}',textContent:'DMXC'}))" />`;
-      }
-      if (!item.logo || item.logo.includes('dimex-universal-logo') || item.logo.includes('dimex-logo')) {
-        return badge;
-      }
-      return `<img class="token-logo ${sizeClass}" src="${esc(item.logo)}" onerror="this.outerHTML='<span class=\'token-badge ${sizeClass}\'>${esc(sym.slice(0,4))}</span>'" />`;
+      history.replaceState(null, '', '#' + state.route);
+      ROUTES.forEach((r) => {
+        $('view-' + r).classList.toggle('hidden', r !== state.route);
+      });
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.route === state.route);
+      });
     }
 
     function fmtPrice(n) {
@@ -386,575 +842,726 @@
 
     function fmtNum(n) {
       const v = Number(n || 0);
-      if (v >= 1e9) return (v/1e9).toFixed(2) + 'B';
-      if (v >= 1e6) return (v/1e6).toFixed(2) + 'M';
-      if (v >= 1e3) return (v/1e3).toFixed(2) + 'K';
+      if (v >= 1e9) return (v / 1e9).toFixed(2) + 'B';
+      if (v >= 1e6) return (v / 1e6).toFixed(2) + 'M';
+      if (v >= 1e3) return (v / 1e3).toFixed(2) + 'K';
       return v.toFixed(2);
     }
 
+    function renderTokenIcon(item) {
+      const sym = normSym(item.symbol || 'TKN');
+      if (item.logo) {
+        return `<img class="token-logo" src="${esc(item.logo)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'token-badge',textContent:'${esc(sym.slice(0, 4))}'}))">`;
+      }
+      return `<span class="token-badge">${esc(sym.slice(0, 4))}</span>`;
+    }
+
+    async function connectWallet() {
+      if (!window.ethereum) {
+        alert('No injected EVM wallet detected. This is an external-wallet connection, separate from DimeX Wallet.');
+        return;
+      }
+      try {
+        const a = await window.ethereum.request({ method: 'eth_requestAccounts' });
+        state.walletAddress = a[0] || '';
+        $('walletBtn').textContent = state.walletAddress
+          ? state.walletAddress.slice(0, 6) + '…' + state.walletAddress.slice(-4)
+          : 'Connect External Wallet';
+      } catch (e) {
+        alert(e.message || 'Wallet connection rejected');
+      }
+    }
+
+    function toggleWatch(id, ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      if (state.watchlist.has(id)) {
+        state.watchlist.delete(id);
+      } else {
+        state.watchlist.add(id);
+      }
+      localStorage.setItem('dmxc_watch', JSON.stringify([...state.watchlist]));
+      renderTable();
+    }
+
     function openDetailById(id) {
-      const item = state.items.find(x => x.id === id);
-      if (!item) return;
-      const chg = Number(item.change24h || 0);
-      const bars = Array.from({length: 24}, (_, i) => {
-        const h = 25 + Math.abs(Math.sin(i * 0.65 + (item.symbol.charCodeAt(0) || 1))) * 65;
-        return `<div style="flex:1;height:${h.toFixed(0)}%;background:${chg>=0?'rgba(34,197,94,.65)':'rgba(239,68,68,.65)'};border-radius:3px 3px 0 0"></div>`;
-      }).join('');
-      document.getElementById('detailPanel').innerHTML = `
-        <div class="row-flex" style="justify-content:space-between;flex-wrap:wrap">
+      const t = state.items.find((x) => x.id === id);
+      if (!t) return;
+      const rows = [
+        ['Price', '$' + fmtPrice(t.price)],
+        ['24h Volume', '$' + fmtNum(t.volume24h)],
+        ['Market Cap', '$' + fmtNum(t.marketCap)],
+        ['Liquidity', '$' + fmtNum(t.liquidity)],
+        ['Chain ID', t.chainId || '—'],
+        ['Contract', t.contract || 'Native']
+      ];
+      $('detailPanel').innerHTML = `
+        <div class="row-flex" style="justify-content:space-between">
           <div class="row-flex">
-            ${renderTokenIcon(item, "lg")}
-            <div><h2 style="margin:0;font-size:18px">${esc(item.name)} <span class="muted">${esc(item.symbol)}</span></h2><div class="muted">${esc(item.network)}</div></div>
+            ${renderTokenIcon(t)}
+            <div>
+              <b>${esc(t.name)} (${esc(t.symbol)})</b>
+              <div class="muted">${esc(t.network)}</div>
+            </div>
           </div>
-          <button class="btn primary" onclick="navigate('swap')">Swap ${esc(item.symbol)}</button>
+          <button type="button" class="btn primary" onclick="navigate('swap')">Open Swap</button>
         </div>
-        <div style="height:140px;display:flex;align-items:flex-end;gap:4px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#0b0f17">${bars}</div>
         <div class="detail-grid">
-          <div class="stat"><div class="muted">Price</div><div style="font-weight:700">${fmtPrice(item.price)}</div></div>
-          <div class="stat"><div class="muted">24h Volume</div><div style="font-weight:700">${fmtNum(item.volume24h)}</div></div>
-          <div class="stat"><div class="muted">Market Cap</div><div style="font-weight:700">$${fmtNum(item.marketCap)}</div></div>
-          <div class="stat"><div class="muted">Liquidity</div><div style="font-weight:700">$${fmtNum(item.liquidity)}</div></div>
-          <div class="stat"><div class="muted">Chain ID</div><div style="font-weight:700">${esc(item.chainId || '—')}</div></div>
-          <div class="stat"><div class="muted">Contract</div><div style="font-weight:700;word-break:break-all">${esc(item.contract || 'Native')}</div></div>
-        </div>`;
+          ${rows.map((x) => `<div class="stat"><div class="muted">${x[0]}</div><b style="word-break:break-all">${esc(x[1])}</b></div>`).join('')}
+        </div>
+      `;
       navigate('detail');
     }
 
     let trendMode = 'volume';
-    function setTrendMode(mode) {
-      trendMode = (mode === 'gainers') ? 'gainers' : 'volume';
-      document.querySelectorAll('#trendTabs .trend-tab').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.mode === trendMode);
+
+    function setTrendMode(m) {
+      trendMode = m === 'gainers' ? 'gainers' : 'volume';
+      document.querySelectorAll('.trend-tab').forEach((b) => {
+        b.classList.toggle('active', b.dataset.mode === trendMode);
       });
       renderTrending();
     }
 
     function renderTrending() {
-      const el = document.getElementById('trendingGrid');
-      if (!el) return;
-      const items = Array.isArray(state.items) ? state.items : [];
-      let list;
-      if (trendMode === 'gainers') {
-        list = items
-          .filter(t => Number(t.change24h ?? t.change_24h_pct ?? 0) > 0)
-          .sort((a, b) => (Number(b.change24h ?? b.change_24h_pct ?? 0) - Number(a.change24h ?? a.change_24h_pct ?? 0)) || (Number(b.volume24h || 0) - Number(a.volume24h || 0)))
-          .slice(0, 10);
-      } else {
-        list = [...items]
-          .sort((a, b) => (Number(b.volume24h || 0) - Number(a.volume24h || 0)) || (Number(b.price || 0) - Number(a.price || 0)))
-          .slice(0, 10);
-      }
-      if (!list.length) {
-        el.innerHTML = '<div style="opacity:.7;font-size:12px">No positive gainers right now</div>';
-        return;
-      }
-      el.innerHTML = list.map(t => {
-        const sym = String(t.symbol || t.ticker || 'TKN').toUpperCase().trim();
-        const name = String(t.name || sym).replace(/\s*Native$/i, '').trim();
-        const chg = Number(t.change24h ?? t.change_24h_pct ?? 0);
-        const cls = chg < 0 ? 'down' : 'up';
-        const pct = `${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`;
-        const rate = Number(t.price ?? t.rateUsd ?? 0).toFixed(4);
-        const vol = Number(t.volume24h || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
-        const logo = t.logo || '/storage/logos/networks/dimex.svg';
-        return `<div class="trend-card" onclick="selectToken('${esc(sym)}')">
-          <div style="display:flex;align-items:center;gap:6px;min-width:0">
-            <img src="${esc(logo)}" alt="${esc(sym)}" style="width:20px;height:20px;border-radius:50%;flex-shrink:0" onerror="this.src='/storage/logos/networks/dimex.svg'">
-            <span style="font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(name)}</span>
-            <span style="font-size:11px;opacity:.75;flex-shrink:0">${esc(sym)}</span>
+      let a = [...state.items];
+      a = trendMode === 'gainers'
+        ? a.filter((x) => x.change24h > 0).sort((x, y) => y.change24h - x.change24h)
+        : a.sort((x, y) => y.volume24h - x.volume24h);
+      $('trendingGrid').innerHTML = a.slice(0, 10).map((t) => `
+        <div class="trend-card" data-id="${esc(t.id)}">
+          <div class="row-flex">
+            ${renderTokenIcon(t)}
+            <b>${esc(t.name)}</b>
+            <span class="muted">${esc(t.symbol)}</span>
           </div>
-          <div style="font-weight:700;font-size:14px">$${rate}</div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px">
-            <span style="opacity:.8">24h $${vol}</span>
-            <span class="${cls}">${pct}</span>
+          <b>$${fmtPrice(t.price)}</b>
+          <div class="row-flex" style="justify-content:space-between">
+            <span class="muted">Vol $${fmtNum(t.volume24h)}</span>
+            <span class="${t.change24h >= 0 ? 'up' : 'down'}">${t.change24h >= 0 ? '+' : ''}${t.change24h.toFixed(2)}%</span>
           </div>
-        </div>`;
-      }).join('');
+        </div>
+      `).join('') || '<div class="muted">No trending assets returned.</div>';
     }
 
     function renderPills() {
-      const nets = ['ALL', ...new Set(state.items.map(i => i.network).filter(Boolean))];
-      document.getElementById('networkPills').innerHTML = nets.map(n =>
-        `<button class="pill ${state.network===n?'active':''}" onclick="state.network='${esc(n)}';state.page=1;renderPills();renderTable()">${esc(n)}</button>`
-      ).join('');
+      const nets = ['ALL', ...new Set(state.items.map((x) => x.network).filter(Boolean))];
+      $('networkPills').innerHTML = nets.map((n) => `
+        <button type="button" class="pill ${state.network === n ? 'active' : ''}" data-network="${esc(n)}">${esc(n)}</button>
+      `).join('');
     }
 
     function renderTable() {
-      try {
-      let list = state.items.filter(i => {
-        if (state.network !== 'ALL' && i.network !== state.network) return false;
-        if (state.onlyWatch && !state.watchlist.has(i.id)) return false;
-        if (state.search && !`${i.name} ${i.symbol} ${i.network}`.toLowerCase().includes(state.search)) return false;
-        return true;
-      });
-      const maxPage = Math.max(1, Math.ceil(list.length / state.pageSize));
-      if (state.page > maxPage) state.page = maxPage;
+      const a = state.items.filter((x) =>
+        (state.network === 'ALL' || x.network === state.network) &&
+        (!state.onlyWatch || state.watchlist.has(x.id)) &&
+        (!state.search || `${x.name} ${x.symbol} ${x.network}`.toLowerCase().includes(state.search))
+      );
+      const pages = Math.max(1, Math.ceil(a.length / state.pageSize));
+      state.page = Math.min(state.page, pages);
       const start = (state.page - 1) * state.pageSize;
-      if (state.network === 'ALL' && !state.search && !state.onlyWatch) {
-        const buckets = new Map();
-        for (const row of list) {
-          const k = row.network || 'Other';
-          if (!buckets.has(k)) buckets.set(k, []);
-          buckets.get(k).push(row);
-        }
-        const queues = [...buckets.values()];
-        const mixed = [];
-        let added = true;
-        while (added) {
-          added = false;
-          for (const q of queues) {
-            if (q.length) { const row = q.shift(); if (row) mixed.push(row); added = true; }
-          }
-        }
-        if (mixed.length) list = mixed;
-      }
-      const slice = list.slice(start, start + state.pageSize);
 
-      document.getElementById('marketBody').innerHTML = slice.map((item, idx) => {
-        const chg = Number(item.change24h || 0);
-        const on = state.watchlist.has(item.id);
-        return `<tr onclick="openDetailById('${esc(item.id)}')">
-          <td class="col-rank"><div class="rank-stack"><span>${start + idx + 1}</span><button class="star ${on?'on':''}" onclick="toggleWatch('${esc(item.id)}',event)">★</button></div></td>
-          <td><div class="asset-stack"><div class="asset-top">${renderTokenIcon(item)}<span class="asset-name">${esc(item.name)}</span></div><div class="asset-sub"><span class="muted">${esc(item.symbol)}</span><span class="pill">${esc(item.network)}</span></div></div></td>
-          <td class="col-price"><div class="price-stack"><span class="price-main">$${fmtPrice(item.price)}</span><span class="price-vol">Vol $${fmtNum(item.volume24h)}</span><span class="price-chg ${chg>=0?'up':'down'}">${chg>=0?'+':''}${chg.toFixed(2)}%</span></div></td>
-          <td class="col-vol">${fmtNum(item.volume24h)}</td>
-          <td class="col-chg ${chg>=0?'up':'down'}">${chg>=0?'+':''}${chg.toFixed(2)}%</td>
-        </tr>`;
-      }).join('');
-      document.getElementById('pageInfo').textContent = `${slice.length} / ${list.length} • Page ${state.page}/${maxPage}`;
-      } catch (err) {
-        console.error('renderTable error:', err);
-        document.getElementById('pageInfo').textContent = 'Table error: ' + err.message;
+      $('marketBody').innerHTML = a.slice(start, start + state.pageSize).map((t, i) => `
+        <tr data-id="${esc(t.id)}">
+          <td class="col-rank">
+            ${start + i + 1}<br>
+            <button type="button" class="star ${state.watchlist.has(t.id) ? 'on' : ''}" data-watch-id="${esc(t.id)}">★</button>
+          </td>
+          <td>
+            <div class="asset-stack">
+              <div class="asset-top">${renderTokenIcon(t)}<span class="asset-name">${esc(t.name)}</span></div>
+              <div class="asset-sub"><span class="muted">${esc(t.symbol)}</span><span class="pill">${esc(t.network)}</span></div>
+            </div>
+          </td>
+          <td class="col-price">
+            <div class="price-stack">
+              <b>$${fmtPrice(t.price)}</b>
+              <span class="muted">Vol $${fmtNum(t.volume24h)}</span>
+              <span class="${t.change24h >= 0 ? 'up' : 'down'}">${t.change24h >= 0 ? '+' : ''}${t.change24h.toFixed(2)}%</span>
+            </div>
+          </td>
+          <td class="col-vol">${fmtNum(t.volume24h)}</td>
+          <td class="col-chg ${t.change24h >= 0 ? 'up' : 'down'}">${t.change24h.toFixed(2)}%</td>
+        </tr>
+      `).join('');
+
+      $('pageInfo').textContent = `${Math.min(state.pageSize, Math.max(0, a.length - start))} / ${a.length} · Page ${state.page}/${pages}`;
+    }
+
+    $('trendingGrid').addEventListener('click', (e) => {
+      const card = e.target.closest('.trend-card[data-id]');
+      if (card) openDetailById(card.dataset.id);
+    });
+
+    $('networkPills').addEventListener('click', (e) => {
+      const pill = e.target.closest('.pill[data-network]');
+      if (!pill) return;
+      state.network = pill.dataset.network;
+      state.page = 1;
+      renderPills();
+      renderTable();
+    });
+
+    $('marketBody').addEventListener('click', (e) => {
+      const star = e.target.closest('.star[data-watch-id]');
+      if (star) {
+        e.stopPropagation();
+        toggleWatch(star.dataset.watchId, e);
+        return;
+      }
+      const row = e.target.closest('tr[data-id]');
+      if (row) openDetailById(row.dataset.id);
+    });
+
+    async function loadMarket() {
+      try {
+        const r = await fetch('/api/dimex-core-markets', { cache: 'no-store' });
+        if (!r.ok) throw Error('HTTP ' + r.status);
+        const d = await r.json();
+        const raw = Array.isArray(d) ? d : (d.tokens || d.items || []);
+        state.items = raw.map((t, i) => ({
+          id: String(t.id || `${t.chainId || t.chain_id || t.network || 'net'}-${t.address || t.contract || t.symbol || i}`),
+          network: t.network || t.chainName || t.chain || 'Unknown',
+          name: t.name || t.symbol || 'Asset',
+          symbol: normSym(t.symbol || 'TKN'),
+          price: Number(t.priceUsd ?? t.price ?? t.rate_usd ?? 0),
+          volume24h: Number(t.volume24hUsd ?? t.volume_24h_usd ?? t.volume24h ?? 0),
+          change24h: Number(t.priceChange24h ?? t.change_24h_pct ?? t.change24h ?? 0),
+          marketCap: Number(t.marketCapUsd ?? t.market_cap ?? 0),
+          liquidity: Number(t.liquidityUsd ?? t.liquidity_usd ?? 0),
+          chainId: t.chainId || t.chain_id || '',
+          contract: t.address || t.contract || t.token_address || '',
+          logo: t.logoURI || t.logo || t.image || t.icon || ''
+        }));
+        $('feedStatus').textContent = `Live feed · ${state.items.length} assets`;
+        renderPills();
+        renderTrending();
+        renderTable();
+      } catch (e) {
+        $('feedStatus').textContent = 'Market feed unavailable';
+        console.error(e);
       }
     }
 
     async function authLogin(kind) {
-      const email = document.getElementById(kind === 'ob' ? 'obEmail' : 'accEmail').value;
-      const password = document.getElementById(kind === 'ob' ? 'obPass' : 'accPass').value;
-      const target = document.getElementById(kind === 'ob' ? 'obStatus' : 'accStatus');
-      target.textContent = 'Signing in...';
+      const email = $(kind === 'ob' ? 'obEmail' : 'accEmail').value;
+      const password = $(kind === 'ob' ? 'obPass' : 'accPass').value;
+      const target = $(kind === 'ob' ? 'obStatus' : 'accStatus');
+      target.textContent = 'Signing in…';
       try {
         const r = await fetch('/api/dmxc-exchange/auth/login', {
-          method: 'POST', headers: {'Content-Type':'application/json'},
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, password })
         });
         const j = await r.json();
         target.textContent = j.ok ? 'Signed in.' : (j.error || 'Login failed');
-      } catch { target.textContent = 'Backend route not connected.'; }
+      } catch (e) {
+        target.textContent = 'Backend route unavailable.';
+      }
     }
 
-    async function loadMarket() {
+    function setLiqMode(m) {
+      const add = m === 'add';
+      $('liqAddTab').className = add ? 'btn primary' : 'btn';
+      $('liqRemTab').className = add ? 'btn' : 'btn primary';
+      $('liqAmtB').classList.toggle('hidden', !add);
+      $('liqSubmitBtn').textContent = add ? 'Add Liquidity' : 'Remove Liquidity';
+    }
+
+    let pendingToken = null;
+
+    async function dmxcOpenTokenPopup() {
+      const q = $('dmxc-token-search-input').value.trim();
+      if (!q) {
+        alert('Enter a token symbol or contract address.');
+        return;
+      }
+      const chainId = Number(window.__DMXC_ACTIVE_CHAIN_ID__ || 56);
+      $('tokenStatus').textContent = 'Loading preview…';
+      $('tokenModal').classList.remove('hidden');
       try {
-        const r = await fetch('/api/dimex-core-markets');
-        if (r.ok) {
-          const data = await r.json();
-          const raw = Array.isArray(data) ? data : (data.tokens || data.items || []);
-          if (raw.length) {
-            state.items = raw.map((t, i) => ({
-              id: String(t.id || `${t.network || t.chain || 'ETH'}-${t.symbol || i}-${i}`),
-              network: t.network || t.chain || 'Multi',
-              name: t.name || t.symbol || `Asset ${i+1}`,
-              symbol: normSym(t.symbol || 'TKN'),
-              price: Number(t.priceUsd ?? t.price ?? 0),
-              volume24h: Number(t.volume24hUsd ?? t.volume_24h ?? t.volume24h ?? t.vol24h ?? t.usdVolume24h ?? t.quoteVolume ?? 0),
-              change24h: Number(t.priceChange24h ?? t.change24h ?? t.price_change_24h ?? 0),
-              marketCap: Number(t.marketCapUsd ?? t.market_cap ?? t.marketCap ?? 0),
-              liquidity: Number(t.liquidityUsd ?? t.liquidity_usd ?? t.liquidity ?? 0),
-              chainId: t.chainId || t.chain_id || '',
-              contract: t.address || t.contract || '',
-              logo: (normSym(t.symbol || '') === 'DMXC')
-                ? (t.logoURI || t.logo || './assets/dimex-logo.png')
-                : (t.logoURI || t.logo || t.image || t.icon || '')
-            }));
-            document.getElementById('feedStatus').textContent = `Live pool (${state.items.length} assets)`;
-            renderPills(); renderTrending(); renderTable(); return;
-          }
-        }
-      } catch {}
-      document.getElementById('feedStatus').textContent = 'Feed unavailable';
+        const r = await fetch(
+          '/api/dimex-core/tokens/preview?chainId=' + encodeURIComponent(chainId) + '&q=' + encodeURIComponent(q),
+          { cache: 'no-store' }
+        );
+        const d = await r.json();
+        if (!r.ok || !d.item) throw Error(d.error || 'Token preview not available');
+        pendingToken = d.item;
+        $('tokenPreview').innerHTML = `
+          <b>${esc(d.item.name || '')} (${esc(d.item.symbol || '')})</b>
+          <div class="muted">${esc(d.item.networkName || '')} · Chain ${esc(d.item.chainId || chainId)}</div>
+          <div class="muted">Contract: ${esc(d.item.contractAddress || 'Native')}</div>
+          <div class="muted">Decimals: ${esc(d.item.decimals ?? '—')}</div>
+          <div class="muted">Rate: $${fmtPrice(d.item.rateUsd)}</div>
+          <div class="muted">24h Volume: $${fmtNum(d.item.volume24hUsd)}</div>
+          <div class="muted">Liquidity: $${fmtNum(d.item.liquidityUsd)}</div>
+        `;
+        $('tokenStatus').textContent = 'Verify token details before adding.';
+      } catch (e) {
+        pendingToken = null;
+        $('tokenPreview').textContent = '';
+        $('tokenStatus').textContent = e.message;
+      }
     }
 
-    navigate((location.hash || '#home').replace('#',''));
-    loadMarket();
-  </script>
-
-
-
-
-
-
-
-
-<div id="dmxc-token-popup" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,0.85);align-items:center;justify-content:center;padding:16px;">
-  <div style="width:100%;max-width:420px;background:#0d1624;border:1.5px solid #22c55e;border-radius:18px;padding:18px;color:#f8fafc;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-      <strong style="color:#4ade80;font-size:15px;">Token Preview</strong>
-      <button type="button" onclick="document.getElementById('dmxc-token-popup').style.display='none'" style="background:#132033;color:#4ade80;border:1px solid #22c55e;border-radius:8px;padding:4px 9px;cursor:pointer;">✕</button>
-    </div>
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-      <img data-field="logo" src="" alt="" style="width:44px;height:44px;border-radius:999px;object-fit:cover;border:1px solid #22c55e;background:#132033;" onerror="this.style.opacity='0.35'" />
-      <div>
-        <div data-field="title" style="font-weight:800;font-size:15px;">-</div>
-        <div data-field="network" style="color:#4ade80;font-size:12px;">-</div>
-      </div>
-    </div>
-    <div style="font-size:12px;line-height:1.7;background:#132033;padding:12px;border-radius:12px;margin-bottom:14px;">
-      <div>Contract: <span data-field="contract">-</span></div>
-      <div>Decimals: <span data-field="decimals">18</span></div>
-      <div>Rate: <span data-field="rate">$0</span></div>
-      <div>24h Volume: <span data-field="vol">$0</span></div>
-      <div>Liquidity: <span data-field="liq">$0</span></div>
-      <div>Logo Status: <span data-field="logoStatus">-</span></div>
-    </div>
-    <div id="dmxc-popup-status" style="font-size:12px;color:#facc15;margin-bottom:10px;min-height:16px;"></div>
-    <div style="display:flex;gap:10px;">
-      <button type="button" onclick="document.getElementById('dmxc-token-popup').style.display='none'" style="flex:1;padding:10px;border-radius:10px;border:1px solid #334a66;background:#132033;color:#f8fafc;font-weight:700;cursor:pointer;">Cancel</button>
-      <button type="button" onclick="window.dmxcConfirmTokenDone()" style="flex:1;padding:10px;border-radius:10px;border:none;background:#16a34a;color:#fff;font-weight:800;cursor:pointer;">Done</button>
-    </div>
-  </div>
-</div>
-<script>
-window.dmxcOpenTokenPopup = async function() {
-  const q = (document.getElementById('dmxc-token-search-input')?.value || '').trim();
-  const chainId = Number(window.state?.chainId || window.__DMXC_ACTIVE_CHAIN_ID__ || 56);
-  const res = await fetch('/api/dimex-core/tokens/preview?chainId=' + encodeURIComponent(chainId) + '&q=' + encodeURIComponent(q), { cache: 'no-store' });
-  const data = await res.json();
-  const item = data?.item || { chainId, contractAddress: q, symbol: q.toUpperCase() || 'TKN', name: q || 'Token', decimals: 18, logoUrl: '', logoStatus: 'pending_logo', rateUsd: 0, volume24hUsd: 0, liquidityUsd: 0 };
-  const modal = document.getElementById('dmxc-token-popup');
-  modal.dataset.payload = JSON.stringify(item);
-  modal.querySelector('[data-field="logo"]').src = item.logoUrl || '';
-  modal.querySelector('[data-field="title"]').textContent = item.name + ' (' + item.symbol + ')';
-  modal.querySelector('[data-field="network"]').textContent = (item.networkName || '') + ' · Chain ID ' + item.chainId;
-  modal.querySelector('[data-field="contract"]').textContent = item.contractAddress || 'native';
-  modal.querySelector('[data-field="decimals"]').textContent = String(item.decimals ?? 18);
-  modal.querySelector('[data-field="rate"]').textContent = '
-</html>
- + Number(item.rateUsd || 0);
-  modal.querySelector('[data-field="vol"]').textContent = '
-</html>
- + Number(item.volume24hUsd || 0).toLocaleString();
-  modal.querySelector('[data-field="liq"]').textContent = '
-</html>
- + Number(item.liquidityUsd || 0).toLocaleString();
-  modal.querySelector('[data-field="logoStatus"]').textContent = item.logoStatus || 'pending_logo';
-  document.getElementById('dmxc-popup-status').textContent = '';
-  modal.style.display = 'flex';
-};
-window.dmxcConfirmTokenDone = async function() {
-  const modal = document.getElementById('dmxc-token-popup');
-  const st = document.getElementById('dmxc-popup-status');
-  const payload = JSON.parse(modal.dataset.payload || '{}');
-  st.textContent = 'Saving to PostgreSQL...';
-  const r = await fetch('/api/dimex-core/tokens/add', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  });
-  const d = await r.json();
-  if (!d?.ok) { st.textContent = d?.error || 'Failed to save'; return; }
-  modal.style.display = 'none';
-  if (typeof loadMarket === 'function') await loadMarket();
-};
-</script>
-<script type="module" src="./js/dmxc-exchange-swap.js?v=20261222"></script>
-
-
-<!-- DIMEX_ACCOUNT_PIN_64NET_UI -->
-<style>
-  .dmxc-acc-wrap{background:#f8fafc;color:#0f172a;border-radius:14px;padding:16px;margin-top:12px;border:1px solid #cbd5e1}
-  .dmxc-acc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px}
-  .dmxc-acc-card{background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:12px}
-  .dmxc-acc-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-  .dmxc-acc-btn{background:#1d4ed8;color:#fff;border:none;border-radius:8px;padding:8px 13px;font-weight:600;cursor:pointer}
-  .dmxc-acc-btn.ghost{background:#e2e8f0;color:#0f172a}
-  .dmxc-acc-input,.dmxc-acc-select{width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0f172a;margin-top:4px}
-  .dmxc-acc-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;font-size:12px}
-  .dmxc-acc-logo{width:24px;height:24px;border-radius:999px;object-fit:contain;background:#f1f5f9;border:1px solid #e2e8f0}
-  .dmxc-manage-drawer{display:none;position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.72);align-items:center;justify-content:center;padding:12px}
-  .dmxc-manage-drawer.open{display:flex}
-  .dmxc-manage-panel{width:min(860px,100%);max-height:88vh;overflow:auto;background:#ffffff;color:#0f172a;border-radius:14px;padding:16px}
-  .dmxc-coin-item{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid #e2e8f0;gap:10px}
-</style>
-<div id="dmxc-account-hub" class="dmxc-acc-wrap">
-  <div class="dmxc-acc-row">
-    <div>
-      <strong id="dmxc-acc-title">My Account (6-Digit PIN Lock)</strong>
-      <div id="dmxc-acc-sub" style="font-size:12px;color:#475569">First login saves history; next time only 6-digit PIN is required.</div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button id="dmxc-open-manage" class="dmxc-acc-btn ghost" type="button">Manage Coins</button>
-      <button id="dmxc-clear-hist" class="dmxc-acc-btn ghost" type="button">Clear History / Reset</button>
-    </div>
-  </div>
-
-  <div id="dmxc-pin-unlock" class="dmxc-acc-grid" style="display:none">
-    <div class="dmxc-acc-card">
-      <label style="font-size:12px;font-weight:600">Saved Account</label>
-      <div id="dmxc-saved-email" style="margin-top:6px;font-weight:700"></div>
-    </div>
-    <div class="dmxc-acc-card">
-      <label style="font-size:12px;font-weight:600">Enter 6-Digit PIN
-        <input id="dmxc-pin-input" class="dmxc-acc-input" inputmode="numeric" maxlength="6" placeholder="••••••">
-      </label>
-    </div>
-    <div class="dmxc-acc-card" style="display:flex;align-items:flex-end;gap:8px">
-      <button id="dmxc-pin-btn" class="dmxc-acc-btn" type="button">Unlock Wallet</button>
-      <span id="dmxc-pin-err" style="color:#dc2626;font-size:12px"></span>
-    </div>
-  </div>
-
-  <div id="dmxc-first-login" class="dmxc-acc-grid">
-    <div class="dmxc-acc-card"><label style="font-size:12px">Name<input id="dmxc-f-name" class="dmxc-acc-input" placeholder="Your name"></label></div>
-    <div class="dmxc-acc-card"><label style="font-size:12px">Mobile<input id="dmxc-f-mobile" class="dmxc-acc-input" placeholder="+91..."></label></div>
-    <div class="dmxc-acc-card"><label style="font-size:12px">Email ID<input id="dmxc-f-email" class="dmxc-acc-input" type="email" placeholder="dimexchain@gmail.com"></label></div>
-    <div class="dmxc-acc-card"><label style="font-size:12px">6-Digit PIN / Password<input id="dmxc-f-pin" class="dmxc-acc-input" type="password" maxlength="32" placeholder="6-digit PIN"></label></div>
-    <div class="dmxc-acc-card" style="grid-column:1/-1;display:flex;gap:10px;align-items:center">
-      <button id="dmxc-f-submit" class="dmxc-acc-btn" type="button">Login &amp; Save History</button>
-      <span id="dmxc-f-err" style="color:#dc2626;font-size:12px"></span>
-    </div>
-  </div>
-
-  <div id="dmxc-acc-body" style="display:none;margin-top:12px">
-    <div class="dmxc-acc-grid">
-      <div class="dmxc-acc-card">
-        <div style="font-size:11px;color:#64748b">Active Network</div>
-        <select id="dmxc-acc-net" class="dmxc-acc-select"></select>
-      </div>
-      <div class="dmxc-acc-card">
-        <div style="font-size:11px;color:#64748b">EVM Master Address (32 EVM Chains)</div>
-        <div id="dmxc-evm-master" class="dmxc-acc-mono" style="margin-top:4px">-</div>
-      </div>
-      <div class="dmxc-acc-card">
-        <div style="font-size:11px;color:#64748b">Receive Address (Selected)</div>
-        <div id="dmxc-recv-selected" class="dmxc-acc-mono" style="margin-top:4px">-</div>
-        <button id="dmxc-copy-recv" class="dmxc-acc-btn ghost" style="margin-top:6px;padding:5px 10px;font-size:12px" type="button">Copy</button>
-      </div>
-    </div>
-
-    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-      <button class="dmxc-acc-btn" data-atab="assets" type="button">Enabled Coins (Main)</button>
-      <button class="dmxc-acc-btn ghost" data-atab="receive" type="button">Receive (64 Nets)</button>
-      <button class="dmxc-acc-btn ghost" data-atab="send" type="button">Send</button>
-      <button class="dmxc-acc-btn ghost" data-atab="swap" type="button">Swap</button>
-    </div>
-
-    <div id="dmxc-atab-assets" class="dmxc-acc-card" style="margin-top:10px">
-      <div id="dmxc-enabled-list"></div>
-    </div>
-
-    <div id="dmxc-atab-receive" class="dmxc-acc-card" style="display:none;margin-top:10px">
-      <div id="dmxc-receive-64-list"></div>
-    </div>
-
-    <div id="dmxc-atab-send" class="dmxc-acc-card" style="display:none;margin-top:10px">
-      <div class="dmxc-acc-grid">
-        <input id="dmxc-s-to" class="dmxc-acc-input" placeholder="To address (0x... or chain)">
-        <input id="dmxc-s-amt" class="dmxc-acc-input" placeholder="Amount">
-      </div>
-      <button id="dmxc-s-btn" class="dmxc-acc-btn" style="margin-top:8px" type="button">Sign &amp; Send</button>
-      <pre id="dmxc-s-out" class="dmxc-acc-mono" style="margin-top:8px"></pre>
-    </div>
-
-    <div id="dmxc-atab-swap" class="dmxc-acc-card" style="display:none;margin-top:10px">
-      <div class="dmxc-acc-grid">
-        <input id="dmxc-sw-from" class="dmxc-acc-input" value="DMXC">
-        <input id="dmxc-sw-to" class="dmxc-acc-input" value="USDT">
-        <input id="dmxc-sw-amt" class="dmxc-acc-input" value="10">
-      </div>
-      <button id="dmxc-sw-btn" class="dmxc-acc-btn" style="margin-top:8px" type="button">Swap Quote</button>
-      <pre id="dmxc-sw-out" class="dmxc-acc-mono" style="margin-top:8px"></pre>
-    </div>
-  </div>
-</div>
-
-<div id="dmxc-manage-drawer" class="dmxc-manage-drawer">
-  <div class="dmxc-manage-panel">
-    <div class="dmxc-acc-row">
-      <strong>Manage Coins &amp; 64 Networks</strong>
-      <button id="dmxc-close-manage" class="dmxc-acc-btn ghost" type="button">Done</button>
-    </div>
-    <input id="dmxc-manage-search" class="dmxc-acc-input" placeholder="Search network or coin..." style="margin-top:10px">
-    <div id="dmxc-manage-list" style="margin-top:10px"></div>
-  </div>
-</div>
-
-<script>
-(() => {
-  const LS_HIST = "dmxc_account_history_v1";
-  const LS_ENABLED = "dmxc_enabled_coins_v1";
-  const DEFAULT_ENABLED = ["dimex","ethereum","bsc","polygon","arbitrum","optimism","avalanche","solana"];
-  const EVM_KEYS = new Set(["dimex","ethereum","bsc","polygon","arbitrum","optimism","avalanche","base","fantom","cronos","linea","scroll","zksync","mantle","blast","celo","gnosis","moonbeam","moonriver","metis","kava","aurora","opbnb","manta","mode","immutable","ronin","taiko","berachain","sonic","unichain","worldchain"]);
-  const $ = (id) => document.getElementById(id);
-
-  let state = { token:"", walletId:"demo-user", profiles:[], balances:{}, enabled: new Set(JSON.parse(localStorage.getItem(LS_ENABLED) || "null") || DEFAULT_ENABLED) };
-
-  function logoUrl(key) {
-    const k = String(key || "ethereum").toLowerCase().replace(/[^a-z0-9_]/g, "_");
-    return `/storage/logos/networks/${k}.png`;
-  }
-
-  function build64Profiles(baseProfiles) {
-    const map = new Map((baseProfiles || []).map((p) => [String(p.networkId || p.id || p.key || "").toLowerCase(), p]));
-    const evmFirst = (baseProfiles || []).find((p) => String(p.address || "").startsWith("0x"));
-    const evmMaster = (evmFirst && evmFirst.address) || "0x0000000000000000000000000000000000000000";
-    const out = [];
-    for (const k of EVM_KEYS) {
-      const existing = map.get(k) || {};
-      out.push({ networkId: k, name: existing.name || k.toUpperCase(), symbol: existing.symbol || k.toUpperCase(), isEvm: true, address: evmMaster });
+    function closeTokenModal() {
+      $('tokenModal').classList.add('hidden');
+      pendingToken = null;
     }
-    for (const [k, p] of map.entries()) {
-      if (!EVM_KEYS.has(k)) out.push({ networkId: k, name: p.name || k, symbol: p.symbol || k.toUpperCase(), isEvm: false, address: p.address || "" });
-    }
-    while (out.length < 64) {
-      const idx = out.length + 1;
-      out.push({ networkId: `net_${idx}`, name: `Network ${idx}`, symbol: `N${idx}`, isEvm: false, address: "" });
-    }
-    return out.slice(0, 64);
-  }
 
-  function saveEnabled() {
-    localStorage.setItem(LS_ENABLED, JSON.stringify([...state.enabled]));
-  }
-
-  function initAuthView() {
-    const raw = localStorage.getItem(LS_HIST);
-    if (raw) {
+    async function confirmTokenAdd() {
+      if (!pendingToken) return;
+      $('tokenStatus').textContent = 'Saving…';
       try {
-        const hist = JSON.parse(raw);
-        if (hist && hist.email && hist.pinHash) {
-          $("dmxc-saved-email").textContent = `${hist.name || ""} (${hist.email})`;
-          $("dmxc-pin-unlock").style.display = "grid";
-          $("dmxc-first-login").style.display = "none";
+        const r = await fetch('/api/dimex-core/tokens/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(pendingToken)
+        });
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw Error(d.error || 'Token save failed');
+        closeTokenModal();
+        await loadMarket();
+      } catch (e) {
+        $('tokenStatus').textContent = e.message;
+      }
+    }
+
+    const WALLET_API = {
+      config: '/api/wallet/config',
+      create: '/api/wallet/create',
+      import: '/api/wallet/import',
+      unlock: '/api/wallet/unlock',
+      receive: '/api/wallet/receive-target',
+      send: '/api/wallet/send',
+      history: '/api/transactions/history'
+    };
+
+    const wallet = {
+      token: '',
+      walletId: '',
+      email: '',
+      mobile: '',
+      networks: [],
+      assets: [],
+      balances: {},
+      enabled: new Set(),
+      setupMode: 'create',
+      activeNetwork: ''
+    };
+
+    async function walletApi(path, opts = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+      if (wallet.token) headers.Authorization = 'Bearer ' + wallet.token;
+      const r = await fetch(path, { ...opts, headers, credentials: 'include' });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw Error(d.error || `API ${r.status}`);
+      return d;
+    }
+
+    function walletStatus(id, msg, error = false) {
+      $(id).textContent = msg;
+      $(id).className = 'status' + (error ? ' danger' : '');
+    }
+
+    function showWalletSetup(mode) {
+      wallet.setupMode = mode;
+      $('wallet-setup').classList.remove('hidden');
+      $('wallet-setup-title').textContent = mode === 'create' ? 'Create New Wallet' : 'Import Existing Wallet';
+      $('wallet-create-fields').classList.toggle('hidden', mode !== 'create');
+      $('wallet-import-fields').classList.toggle('hidden', mode !== 'import');
+      $('walletSetupStatus').textContent = '';
+    }
+
+    function hideWalletSetup() {
+      $('wallet-setup').classList.add('hidden');
+    }
+
+    async function submitWalletSetup() {
+      const email = $('walletEmail').value.trim().toLowerCase();
+      const mobile = $('walletMobile').value.trim();
+      if (!email) {
+        walletStatus('walletSetupStatus', 'Enter your email identity.', true);
+        return;
+      }
+      const payload = { email, mobile };
+      if (wallet.setupMode === 'create') {
+        const p = $('walletNewPin').value;
+        const p2 = $('walletNewPin2').value;
+        if (!$('walletTerms').checked || !/^\d{6}$/.test(p) || p !== p2) {
+          walletStatus('walletSetupStatus', 'Accept terms and enter matching 6-digit PINs.', true);
           return;
         }
-      } catch (_) {}
+        payload.pin = p;
+      } else {
+        const seed = $('walletSeedInput').value.trim();
+        const pin = $('walletImportPin').value;
+        if (!seed || !/^\d{6}$/.test(pin)) {
+          walletStatus('walletSetupStatus', 'Seed phrase and 6-digit PIN are required.', true);
+          return;
+        }
+        payload.seedPhrase = seed;
+        payload.pin = pin;
+      }
+
+      walletStatus('walletSetupStatus', 'Submitting to wallet backend…');
+      try {
+        const d = await walletApi(
+          wallet.setupMode === 'create' ? WALLET_API.create : WALLET_API.import,
+          { method: 'POST', body: JSON.stringify(payload) }
+        );
+        if (d.token) wallet.token = d.token;
+        if (d.walletId || d.wallet_id) wallet.walletId = d.walletId || d.wallet_id;
+        wallet.email = email;
+        wallet.mobile = mobile;
+        $('walletPin').value = payload.pin || '';
+        $('walletSeedInput').value = '';
+        $('walletNewPin').value = '';
+        $('walletNewPin2').value = '';
+        $('walletImportPin').value = '';
+        hideWalletSetup();
+        await finishWalletLogin(d);
+      } catch (e) {
+        walletStatus('walletSetupStatus', e.message, true);
+      }
     }
-    $("dmxc-pin-unlock").style.display = "none";
-    $("dmxc-first-login").style.display = "grid";
-  }
 
-  async function sha256(txt) {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
-    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-  }
+    async function walletUnlock() {
+      const email = $('walletEmail').value.trim().toLowerCase();
+      const pin = $('walletPin').value;
+      if (!email || !/^\d{6}$/.test(pin)) {
+        walletStatus('walletAuthStatus', 'Enter email and 6-digit PIN.', true);
+        return;
+      }
+      walletStatus('walletAuthStatus', 'Checking wallet credentials…');
+      try {
+        const d = await walletApi(WALLET_API.unlock, {
+          method: 'POST',
+          body: JSON.stringify({ email, pin })
+        });
+        if (d.token) wallet.token = d.token;
+        wallet.walletId = d.walletId || d.wallet_id || wallet.walletId;
+        wallet.email = email;
+        wallet.mobile = $('walletMobile').value.trim();
+        $('walletPin').value = '';
+        await finishWalletLogin(d);
+      } catch (e) {
+        walletStatus('walletAuthStatus', e.message + ' (secure unlock endpoint must be implemented on the backend)', true);
+      }
+    }
 
-  async function api(path, opts = {}) {
-    const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
-    if (state.token) headers.Authorization = "Bearer " + state.token;
-    const res = await fetch(path, Object.assign({}, opts, { headers }));
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
-    return data;
-  }
+    async function finishWalletLogin(initial = {}) {
+      $('wallet-auth').classList.add('hidden');
+      $('wallet-dashboard').classList.remove('hidden');
+      $('walletLogout').style.display = 'inline-block';
+      $('walletIdentity').textContent = wallet.email;
+      $('walletMobileLabel').textContent = wallet.mobile;
+      $('walletIdLabel').textContent = wallet.walletId || '—';
+      await refreshWalletData(initial);
+    }
 
-  async function unlockSession(walletId, password, meta) {
-    const login = await api("/api/my-wallet/login", { method: "POST", body: JSON.stringify({ walletId, password, profile: meta || {} }) });
-    state.token = login.token;
-    state.walletId = walletId;
-    const created = await api("/api/my-wallet/create", { method: "POST", body: JSON.stringify({ walletId }) }).catch(() => ({ profiles: [] }));
-    state.profiles = build64Profiles(created.profiles || []);
-    $("dmxc-acc-body").style.display = "block";
-    $("dmxc-pin-unlock").style.display = "none";
-    $("dmxc-first-login").style.display = "none";
-    renderAccount();
-    try {
-      const bal = await api("/api/my-wallet/balances", { method: "POST", body: JSON.stringify({ walletId, profiles: state.profiles }) });
-      state.balances = bal.balances || {};
-      renderAccount();
-    } catch (_) {}
-  }
+    function normalizeWalletConfig(d) {
+      const nets = d.networks || d.data?.networks || [];
+      const toks = d.tokens || d.assets || d.data?.tokens || [];
+      wallet.networks = nets.map((n) => ({
+        ...n,
+        id: String(n.networkId ?? n.network_id ?? n.id ?? n.key ?? ''),
+        name: n.name || n.networkName || n.chainName || n.symbol || 'Network',
+        family: n.family || n.coinFamily || n.coin_family || (n.isEvm ? 'EVM' : '')
+      })).filter((n) => n.id);
+      wallet.assets = toks.map((t) => ({
+        ...t,
+        id: String(t.id ?? t.tokenId ?? t.token_id ?? t.address ?? t.symbol ?? ''),
+        networkId: String(t.networkId ?? t.network_id ?? t.chainId ?? t.chain_id ?? ''),
+        symbol: t.symbol || t.ticker || '—',
+        name: t.name || t.symbol || 'Asset'
+      })).filter((t) => t.id);
+    }
 
-  function renderAccount() {
-    const sel = $("dmxc-acc-net");
-    const prev = sel.value;
-    sel.innerHTML = state.profiles.map((p, i) => `<option value="${p.networkId}">${i + 1}. ${p.name} (${p.symbol})</option>`).join("");
-    if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
-    const active = state.profiles.find((p) => p.networkId === sel.value) || state.profiles[0] || {};
-    const evm = state.profiles.find((p) => p.isEvm) || {};
-    $("dmxc-evm-master").textContent = evm.address || "-";
-    $("dmxc-recv-selected").textContent = active.address || "-";
+    async function refreshWalletData(initial = {}) {
+      walletStatus('walletAuthStatus', 'Loading database-backed networks and assets…');
+      try {
+        const d = initial.networks ? initial : await walletApi(WALLET_API.config, { method: 'GET' });
+        normalizeWalletConfig(d);
+        wallet.balances = d.balances || {};
+        wallet.enabled = new Set(d.enabledAssetIds || d.enabled_assets || wallet.assets.map((a) => a.id));
+        if (!wallet.networks.length) throw Error('Backend returned no supported networks.');
+        renderWalletDashboard();
+        walletStatus('walletAuthStatus', 'Wallet connected. Network list loaded from backend.');
+      } catch (e) {
+        walletStatus('walletAuthStatus', 'Wallet session opened, but network configuration could not load: ' + e.message, true);
+        renderWalletDashboard();
+      }
+    }
 
-    const enabledList = state.profiles.filter((p) => state.enabled.has(p.networkId));
-    $("dmxc-enabled-list").innerHTML = enabledList.map((p) => {
-      const b = (state.balances[p.networkId] && state.balances[p.networkId].balance) ?? "0.00";
-      return `<div class="dmxc-coin-item"><div style="display:flex;align-items:center;gap:8px"><img class="dmxc-acc-logo" src="${logoUrl(p.networkId)}" onerror="this.src='/storage/logos/networks/ethereum.png'"><div><strong>${p.name}</strong> <span style="color:#64748b">(${p.symbol})</span><div class="dmxc-acc-mono">${p.address || "-"}</div></div></div><strong>${b}</strong></div>`;
-    }).join("") || "<div style='color:#64748b'>No coins enabled. Open Manage Coins.</div>";
+    function networkOptions(sel) {
+      const old = $(sel).value;
+      $(sel).innerHTML = wallet.networks.map((n) => `
+        <option value="${esc(n.id)}">${esc(n.name)}${n.family ? ' · ' + esc(n.family) : ''}</option>
+      `).join('');
+      if (old && wallet.networks.some((n) => n.id === old)) $(sel).value = old;
+    }
 
-    $("dmxc-receive-64-list").innerHTML = state.profiles.map((p, i) => `<div class="dmxc-coin-item"><div style="display:flex;align-items:center;gap:8px"><img class="dmxc-acc-logo" src="${logoUrl(p.networkId)}" onerror="this.src='/storage/logos/networks/ethereum.png'"><span>${i + 1}. <strong>${p.name}</strong> ${p.isEvm ? "(EVM)" : ""}</span></div><span class="dmxc-acc-mono">${p.address || "-"}</span></div>`).join("");
-  }
+    function assetsForNetwork(id) {
+      return wallet.assets.filter((a) => !a.networkId || a.networkId === id);
+    }
 
-  function renderManage() {
-    const q = ($("dmxc-manage-search").value || "").toLowerCase();
-    const list = state.profiles.filter((p) => !q || p.name.toLowerCase().includes(q) || p.symbol.toLowerCase().includes(q) || p.networkId.toLowerCase().includes(q));
-    $("dmxc-manage-list").innerHTML = list.map((p) => {
-      const checked = state.enabled.has(p.networkId) ? "checked" : "";
-      return `<label class="dmxc-coin-item"><span style="display:flex;align-items:center;gap:8px"><img class="dmxc-acc-logo" src="${logoUrl(p.networkId)}" onerror="this.src='/storage/logos/networks/ethereum.png'"><strong>${p.name}</strong> (${p.symbol})</span><input type="checkbox" data-nid="${p.networkId}" ${checked}></label>`;
-    }).join("");
-    $("dmxc-manage-list").querySelectorAll("input[type=checkbox]").forEach((cb) => {
-      cb.onchange = () => {
-        if (cb.checked) state.enabled.add(cb.dataset.nid); else state.enabled.delete(cb.dataset.nid);
-        saveEnabled();
-        renderAccount();
-      };
+    function fillAssetSelect(sel, netId) {
+      const arr = assetsForNetwork(netId);
+      $(sel).innerHTML = arr.map((a) => `<option value="${esc(a.id)}">${esc(a.symbol)} · ${esc(a.name)}</option>`).join('');
+    }
+
+    function renderWalletDashboard() {
+      ['receiveNetwork', 'sendNetwork'].forEach(networkOptions);
+      wallet.activeNetwork = wallet.networks[0]?.id || '';
+      if (wallet.activeNetwork) {
+        $('receiveNetwork').value = wallet.activeNetwork;
+        $('sendNetwork').value = wallet.activeNetwork;
+        fillAssetSelect('receiveAsset', wallet.activeNetwork);
+        fillAssetSelect('sendAsset', wallet.activeNetwork);
+      }
+
+      $('walletAssets').innerHTML = wallet.assets.filter((a) => wallet.enabled.has(a.id)).map((a) => {
+        const b = wallet.balances[a.id] ?? wallet.balances[a.networkId]?.[a.id] ?? '—';
+        const netName = wallet.networks.find((n) => n.id === a.networkId)?.name || a.networkId || 'Network not specified';
+        return `
+          <div class="asset-row">
+            <div><b>${esc(a.name)}</b><div class="muted">${esc(a.symbol)} · ${esc(netName)}</div></div>
+            <b>${esc(typeof b === 'object' ? (b.balance ?? '—') : b)}</b>
+          </div>
+        `;
+      }).join('') || '<div class="muted">No enabled assets returned. Open Manage Coins.</div>';
+
+      $('walletTotal').textContent = wallet.balances.totalUsd != null ? '$' + fmtNum(wallet.balances.totalUsd) : '$—';
+    }
+
+    $('receiveNetwork').addEventListener('change', (e) => {
+      fillAssetSelect('receiveAsset', e.target.value);
+      $('receiveAddress').textContent = 'Request the address for the selected network.';
     });
-  }
 
-  $("dmxc-f-submit").onclick = async () => {
-    const name = $("dmxc-f-name").value.trim(), mobile = $("dmxc-f-mobile").value.trim(), email = $("dmxc-f-email").value.trim(), pin = $("dmxc-f-pin").value.trim();
-    if (!email || pin.length < 6) { $("dmxc-f-err").textContent = "Email & 6-digit PIN required"; return; }
-    $("dmxc-f-err").textContent = "";
-    try {
-      await unlockSession(email.toLowerCase(), pin, { name, mobile, email });
-      localStorage.setItem(LS_HIST, JSON.stringify({ name, mobile, email, pinHash: await sha256(pin) }));
-    } catch (e) { $("dmxc-f-err").textContent = e.message; }
-  };
+    $('sendNetwork').addEventListener('change', (e) => {
+      fillAssetSelect('sendAsset', e.target.value);
+    });
 
-  $("dmxc-pin-btn").onclick = async () => {
-    const pin = $("dmxc-pin-input").value.trim();
-    const hist = JSON.parse(localStorage.getItem(LS_HIST) || "{}");
-    if (!hist.email || pin.length !== 6) { $("dmxc-pin-err").textContent = "Enter 6-digit PIN"; return; }
-    if (await sha256(pin) !== hist.pinHash) { $("dmxc-pin-err").textContent = "Wrong PIN"; return; }
-    $("dmxc-pin-err").textContent = "";
-    try { await unlockSession(hist.email.toLowerCase(), pin, hist); } catch (e) { $("dmxc-pin-err").textContent = e.message; }
-  };
+    async function requestReceiveAddress() {
+      const networkId = $('receiveNetwork').value;
+      const assetId = $('receiveAsset').value;
+      if (!networkId) {
+        walletStatus('receiveStatus', 'Select a supported network.', true);
+        return;
+      }
+      try {
+        const d = await walletApi(WALLET_API.receive, {
+          method: 'POST',
+          body: JSON.stringify({ walletId: wallet.walletId, networkId, assetId })
+        });
+        const addr = d.address || d.receiveAddress || d.receive_address;
+        if (!addr) throw Error('Backend did not return a receive address.');
+        $('receiveAddress').textContent = addr;
+        walletStatus('receiveStatus', 'Address returned by backend. Verify network before sharing.');
+      } catch (e) {
+        walletStatus('receiveStatus', e.message, true);
+      }
+    }
 
-  $("dmxc-clear-hist").onclick = () => {
-    localStorage.removeItem(LS_HIST);
-    state.token = "";
-    $("dmxc-acc-body").style.display = "none";
-    initAuthView();
-  };
+    async function copyReceiveAddress() {
+      const a = $('receiveAddress').textContent;
+      if (!a || a.startsWith('Select') || a.startsWith('Request')) return;
+      try {
+        await navigator.clipboard.writeText(a);
+        walletStatus('receiveStatus', 'Address copied.');
+      } catch (e) {
+        walletStatus('receiveStatus', 'Clipboard unavailable.', true);
+      }
+    }
 
-  $("dmxc-open-manage").onclick = () => { renderManage(); $("dmxc-manage-drawer").classList.add("open"); };
-  $("dmxc-close-manage").onclick = () => $("dmxc-manage-drawer").classList.remove("open");
-  $("dmxc-manage-search").oninput = renderManage;
-  $("dmxc-acc-net").onchange = renderAccount;
-  $("dmxc-copy-recv").onclick = () => navigator.clipboard?.writeText($("dmxc-recv-selected").textContent || "");
+    async function walletSend() {
+      const body = {
+        walletId: wallet.walletId,
+        networkId: $('sendNetwork').value,
+        assetId: $('sendAsset').value,
+        toAddress: $('sendTo').value.trim(),
+        amount: $('sendAmount').value.trim()
+      };
+      if (!body.networkId || !body.assetId || !body.toAddress || !(Number(body.amount) > 0)) {
+        walletStatus('sendStatus', 'Select network and asset; enter a valid destination and amount.', true);
+        return;
+      }
+      if (!confirm('Review carefully: confirm the network, destination address and amount before sending. Continue?')) return;
+      walletStatus('sendStatus', 'Submitting transaction request…');
+      try {
+        const d = await walletApi(WALLET_API.send, { method: 'POST', body: JSON.stringify(body) });
+        $('sendResult').textContent = JSON.stringify(d, null, 2);
+        walletStatus('sendStatus', 'Backend response received. Check transaction status before assuming completion.');
+      } catch (e) {
+        walletStatus('sendStatus', e.message, true);
+      }
+    }
 
-  document.querySelectorAll("[data-atab]").forEach((btn) => {
-    btn.onclick = () => {
-      for (const t of ["assets","receive","send","swap"]) $("dmxc-atab-" + t).style.display = (t === btn.dataset.atab) ? "block" : "none";
-    };
-  });
+    async function loadWalletHistory() {
+      try {
+        const d = await walletApi(WALLET_API.history + '?walletId=' + encodeURIComponent(wallet.walletId), { method: 'GET' });
+        const rows = d.transactions || d.history || d.items || [];
+        $('walletHistory').innerHTML = rows.map((x) => `
+          <div class="asset-row">
+            <div><b>${esc(x.symbol || x.asset || x.type || 'Transaction')}</b><div class="muted">${esc(x.network || x.networkName || '')} · ${esc(x.status || '')}</div></div>
+            <span class="wallet-address">${esc(x.txHash || x.hash || x.id || '—')}</span>
+          </div>
+        `).join('') || 'No transactions returned.';
+      } catch (e) {
+        $('walletHistory').textContent = e.message;
+      }
+    }
 
-  $("dmxc-s-btn").onclick = async () => {
-    try {
-      const res = await api("/api/my-wallet/sign", { method: "POST", body: JSON.stringify({ walletId: state.walletId, networkId: $("dmxc-acc-net").value, toAddress: $("dmxc-s-to").value.trim(), amount: $("dmxc-s-amt").value.trim() }) });
-      $("dmxc-s-out").textContent = JSON.stringify(res, null, 2);
-    } catch (e) { $("dmxc-s-out").textContent = e.message; }
-  };
+    function walletTab(tab) {
+      document.querySelectorAll('[id^="wallet-tab-"]').forEach((el) => {
+        el.classList.toggle('hidden', el.id !== 'wallet-tab-' + tab);
+      });
+      document.querySelectorAll('[data-wtab]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.wtab === tab);
+      });
+      if (tab === 'history') loadWalletHistory();
+    }
 
-  $("dmxc-sw-btn").onclick = async () => {
-    const qs = new URLSearchParams({ from: $("dmxc-sw-from").value.trim(), to: $("dmxc-sw-to").value.trim(), amount: $("dmxc-sw-amt").value.trim() });
-    try {
-      const res = await fetch("/api/dimex-core/swap/quote?" + qs.toString()).then((r) => r.json());
-      $("dmxc-sw-out").textContent = JSON.stringify(res, null, 2);
-    } catch (e) { $("dmxc-sw-out").textContent = e.message; }
-  };
+    function openManageCoins() {
+      $('manageCoinsModal').classList.remove('hidden');
+      renderManageCoins();
+    }
 
-  initAuthView();
-})();
-</script>
+    function closeManageCoins() {
+      $('manageCoinsModal').classList.add('hidden');
+    }
 
+    function renderManageCoins() {
+      const q = $('manageCoinSearch').value.toLowerCase();
+      const n = wallet.networks.filter((x) => (x.name + ' ' + x.id + ' ' + x.family).toLowerCase().includes(q));
+      const a = wallet.assets.filter((x) => (x.name + ' ' + x.symbol + ' ' + x.networkId).toLowerCase().includes(q));
+
+      $('manageCoinList').innerHTML =
+        '<h3>Networks</h3>' +
+        n.map((x) => `
+          <div class="network-row">
+            <div><b>${esc(x.name)}</b><div class="muted">${esc(x.family || 'Coin family not specified')} · ${esc(x.id)}</div></div>
+            <span class="muted">Backend supported</span>
+          </div>
+        `).join('') +
+        '<h3>Coins &amp; Tokens</h3>' +
+        a.map((x) => `
+          <label class="network-row">
+            <span><b>${esc(x.name)}</b><div class="muted">${esc(x.symbol)} · ${esc(x.networkId)}</div></span>
+            <input type="checkbox" style="width:auto" data-asset-id="${esc(x.id)}" ${wallet.enabled.has(x.id) ? 'checked' : ''}>
+          </label>
+        `).join('');
+
+      $('manageCoinList').querySelectorAll('[data-asset-id]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          if (cb.checked) {
+            wallet.enabled.add(cb.dataset.assetId);
+          } else {
+            wallet.enabled.delete(cb.dataset.assetId);
+          }
+          renderWalletDashboard();
+        });
+      });
+    }
+
+    function walletLogout() {
+      wallet.token = '';
+      wallet.walletId = '';
+      wallet.networks = [];
+      wallet.assets = [];
+      wallet.balances = {};
+      $('wallet-dashboard').classList.add('hidden');
+      $('wallet-auth').classList.remove('hidden');
+      $('walletLogout').style.display = 'none';
+      $('walletPin').value = '';
+      $('walletAuthStatus').textContent = 'Wallet locked. No PIN or recovery phrase was saved in this browser.';
+    }
+
+    $('walletCurrency').addEventListener('change', () => {
+      walletStatus('walletAuthStatus', 'Currency display conversion requires exchange-rate data from the backend.');
+    });
+  </script>
+
+  <script type="module" src="./js/dmxc-exchange-swap.js?v=20261222"></script>
+
+  <script>
+    const pickerModal = $('dmxc-swap-picker-modal');
+    $('btn-swap-from-picker').addEventListener('click', () => openSwapPicker('from'));
+    $('btn-swap-to-picker').addEventListener('click', () => openSwapPicker('to'));
+    $('btn-swap-picker-close').addEventListener('click', () => pickerModal.classList.add('hidden'));
+
+    let swapPickSide = 'from';
+    let swapPickNetwork = 'ALL';
+    let swapFrom = null;
+    let swapTo = null;
+
+    function setSwapSlot(side, item) {
+      const isFrom = side === 'from';
+      if (isFrom) swapFrom = item || null;
+      else swapTo = item || null;
+      $(isFrom ? 'btn-swap-from-picker' : 'btn-swap-to-picker').textContent = item ? item.symbol : 'Select Token';
+      $(isFrom ? 'swap-from-net-badge' : 'swap-to-net-badge').textContent = item ? item.network : 'Select network';
+      $(isFrom ? 'swap-from-addr' : 'swap-to-addr').textContent = item ? (item.contract || 'Native asset') : '';
+    }
+
+    function openSwapPicker(side) {
+      swapPickSide = side;
+      swapPickNetwork = 'ALL';
+      $('swap-picker-title').textContent = side === 'from' ? 'Select From Token' : 'Select To Token';
+      $('swap-picker-search').value = '';
+      renderSwapPicker();
+      pickerModal.classList.remove('hidden');
+    }
+
+    function renderSwapPicker() {
+      const nets = ['ALL', ...new Set(state.items.map((x) => x.network))];
+      $('swap-picker-networks').innerHTML = nets.map((n) => `
+        <button type="button" class="pill ${n === swapPickNetwork ? 'active' : ''}" data-network="${esc(n)}">${esc(n)}</button>
+      `).join('');
+      const q = $('swap-picker-search').value.toLowerCase();
+      const arr = state.items.filter((x) =>
+        (swapPickNetwork === 'ALL' || x.network === swapPickNetwork) &&
+        (`${x.name} ${x.symbol} ${x.network} ${x.contract}`).toLowerCase().includes(q)
+      );
+      $('swap-picker-list').innerHTML = arr.slice(0, 150).map((x) => `
+        <div class="asset-row" style="cursor:pointer" data-id="${esc(x.id)}">
+          ${renderTokenIcon(x)}
+          <div style="flex:1"><b>${esc(x.name)} (${esc(x.symbol)})</b><div class="muted">${esc(x.network)}</div></div>
+          <span>$${fmtPrice(x.price)}</span>
+        </div>
+      `).join('') || '<div class="muted">No matching market assets.</div>';
+    }
+
+    $('swap-picker-networks').addEventListener('click', (e) => {
+      const pill = e.target.closest('.pill[data-network]');
+      if (!pill) return;
+      swapPickNetwork = pill.dataset.network;
+      renderSwapPicker();
+    });
+
+    $('swap-picker-list').addEventListener('click', (e) => {
+      const row = e.target.closest('.asset-row[data-id]');
+      if (!row) return;
+      const item = state.items.find((t) => t.id === row.dataset.id);
+      if (!item) return;
+      setSwapSlot(swapPickSide, item);
+      pickerModal.classList.add('hidden');
+    });
+
+    $('swap-picker-search').addEventListener('input', renderSwapPicker);
+
+    $('btn-swap-flip').addEventListener('click', () => {
+      const prevFrom = swapFrom;
+      const prevTo = swapTo;
+      setSwapSlot('from', prevTo);
+      setSwapSlot('to', prevFrom);
+    });
+
+    window.addEventListener('hashchange', () => navigate((location.hash || '#home').slice(1)));
+    navigate((location.hash || '#home').slice(1));
+    loadMarket();
+  </script>
 </body>
 </html>
