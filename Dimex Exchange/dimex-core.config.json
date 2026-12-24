@@ -1,0 +1,8 @@
+{
+  "apiBase": "/api",
+  "marketsEndpoint": "/api/dimex-core-markets",
+  "swapQuoteEndpoint": "/api/dimex-core/swap/quote",
+  "exchangeApiBase": "/api/dmxc-exchange",
+  "strictDbLogos": true,
+  "allowLogoFallback": false
+}
