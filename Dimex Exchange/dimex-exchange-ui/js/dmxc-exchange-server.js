@@ -2376,3 +2376,184 @@ app.get('/api/wallet/coins', requireAuth, async (req, res) => {
     });
   }
 });
+
+// Complete saveWalletBalance() from the previous code
+
+    VALUES ($1,$2,$3,$4,$5::numeric,$6::numeric,
+            ($5::numeric * $6::numeric),NOW())
+    ON CONFLICT (wallet_id,network_chain_id,token_address)
+    DO UPDATE SET
+      balance_raw = EXCLUDED.balance_raw,
+      balance = EXCLUDED.balance,
+      price_usd = EXCLUDED.price_usd,
+      value_usd = EXCLUDED.value_usd,
+      updated_at = NOW()
+  `, [
+    walletId,
+    network.chain_id,
+    tokenAddress,
+    raw.toString(),
+    balance,
+    price
+  ]);
+
+  return {
+    network: network.network_name,
+    chainId: network.chain_id,
+    symbol: coin.token_symbol,
+    name: coin.token_name,
+    balance,
+    priceUsd: price
+  };
+}
+
+// REFRESH BALANCES: EVM + NON-EVM
+app.post('/api/wallet/balances/refresh', requireAuth, async (req, res) => {
+  try {
+    const walletId = await getWalletId(req.user.id);
+
+    if (!walletId) {
+      return res.status(404).json({ error: 'WALLET_NOT_FOUND' });
+    }
+
+    const registry = await getWalletRegistry();
+    const updated = [];
+    const skipped = [];
+    const addressCache = new Map();
+
+    for (const coin of registry) {
+      try {
+        const network = {
+          network_key: coin.network_key,
+          network_name: coin.network_name,
+          chain_id: coin.chain_id,
+          rpc_url: coin.rpc_url,
+          network_details: coin.network_details || {},
+          network_family: String(coin.network_family || 'evm').toLowerCase()
+        };
+
+        const family = network.network_family;
+
+        let address = addressCache.get(
+          family === 'evm' ? 'evm-master' : network.network_key
+        );
+
+        if (!address) {
+          address = await getStoredWalletAddress(walletId, network);
+
+          if (address) {
+            addressCache.set(
+              family === 'evm' ? 'evm-master' : network.network_key,
+              address
+            );
+          }
+        }
+
+        if (!address) {
+          throw new Error('WALLET_ADDRESS_NOT_FOUND');
+        }
+
+        let balanceResult;
+
+        if (family === 'evm') {
+          balanceResult = await getEvmWalletBalance(
+            network,
+            coin,
+            address
+          );
+        } else {
+          const adapter = walletBalanceAdapters.get(family);
+
+          if (!adapter) {
+            throw new Error('NON_EVM_BALANCE_ADAPTER_NOT_REGISTERED');
+          }
+
+          balanceResult = await adapter.getBalance({
+            address,
+            walletId,
+            network,
+            coin,
+            pool
+          });
+        }
+
+        if (
+          !balanceResult ||
+          balanceResult.rawBalance === undefined
+        ) {
+          throw new Error('INVALID_BALANCE_RESPONSE');
+        }
+
+        updated.push(await saveWalletBalance(
+          walletId,
+          network,
+          coin,
+          balanceResult
+        ));
+
+      } catch (error) {
+        skipped.push({
+          network: coin.network_name,
+          symbol: coin.token_symbol,
+          chainId: coin.chain_id,
+          reason: error.message
+        });
+      }
+    }
+
+    return res.json({
+      success: true,
+      totalCoins: registry.length,
+      updatedCount: updated.length,
+      skippedCount: skipped.length,
+      updated,
+      skipped
+    });
+
+  } catch (error) {
+    console.error('Wallet balance refresh:', error.message);
+    return res.status(500).json({
+      success: false,
+      error: 'BALANCE_REFRESH_FAILED'
+    });
+  }
+});
+
+// READ CACHED BALANCES
+app.get('/api/wallet/balances', requireAuth, async (req, res) => {
+  try {
+    const walletId = await getWalletId(req.user.id);
+
+    if (!walletId) {
+      return res.status(404).json({ error: 'WALLET_NOT_FOUND' });
+    }
+
+    const result = await pool.query(`
+      SELECT
+        network_chain_id,
+        token_address,
+        balance_raw,
+        balance,
+        price_usd,
+        value_usd,
+        updated_at
+      FROM wallet_balances
+      WHERE wallet_id = $1
+      ORDER BY value_usd DESC
+    `, [walletId]);
+
+    return res.json({
+      success: true,
+      balances: result.rows
+    });
+
+  } catch (error) {
+    console.error('Wallet balance read:', error.message);
+    return res.status(500).json({
+      success: false,
+      error: 'BALANCE_READ_FAILED'
+    });
+  }
+});
+
+
