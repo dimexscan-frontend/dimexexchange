@@ -1989,42 +1989,66 @@ app.get('/api/wallet/my-coins', requireAuth, async (req, res) => {
 // Requires existing: app, pool, ethers, requireAuth
 // ============================================================
 
-await pool.query(`
-  CREATE TABLE IF NOT EXISTS wallet_balances (
-    id BIGSERIAL PRIMARY KEY,
-    wallet_id BIGINT NOT NULL REFERENCES wallets(id) ON DELETE CASCADE,
-    network_chain_id BIGINT NOT NULL,
-    token_address TEXT NOT NULL DEFAULT '',
-    balance_raw TEXT NOT NULL DEFAULT '0',
-    balance NUMERIC(50,18) NOT NULL DEFAULT 0,
-    price_usd NUMERIC(30,12) NOT NULL DEFAULT 0,
-    value_usd NUMERIC(40,12) NOT NULL DEFAULT 0,
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    UNIQUE(wallet_id, network_chain_id, token_address)
-  )
-`);
 
-const WALLET_ERC20_ABI = [
+'use strict';
+
+// ============================================================
+// PART 5: DIMEX WALLET BALANCES
+// EVM MASTER + NON-EVM NETWORK ADDRESSES
+// Requires: app, pool, ethers, requireAuth
+// Replace the entire previous Part 5 with this section.
+// ============================================================
+
+const WALLET_BALANCE_ERC20_ABI = [
   'function balanceOf(address) view returns (uint256)',
   'function decimals() view returns (uint8)'
 ];
 
 const walletBalanceAdapters = new Map();
 
-// Non-EVM signing/balance modules register their adapters here.
-// Adapter contract:
-// getBalance({ walletId, network, coin, pool })
-// returns { rawBalance: string, decimals: number }
-
 function registerWalletBalanceAdapter(family, adapter) {
-  if (!family || !adapter || typeof adapter.getBalance !== 'function') {
+  if (!family || typeof adapter?.getBalance !== 'function') {
     throw new Error('INVALID_WALLET_BALANCE_ADAPTER');
   }
 
-  walletBalanceAdapters.set(String(family).toLowerCase(), adapter);
+  walletBalanceAdapters.set(
+    String(family).toLowerCase(),
+    adapter
+  );
 }
 
-async function getWalletRegistry() {
+async function initializeWalletBalanceTable() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS wallet_balances (
+      id BIGSERIAL PRIMARY KEY,
+      wallet_id BIGINT NOT NULL REFERENCES wallets(id) ON DELETE CASCADE,
+      network_chain_id BIGINT NOT NULL,
+      token_address TEXT NOT NULL DEFAULT '',
+      balance_raw TEXT NOT NULL DEFAULT '0',
+      balance NUMERIC(50,18) NOT NULL DEFAULT 0,
+      price_usd NUMERIC(30,12) NOT NULL DEFAULT 0,
+      value_usd NUMERIC(40,12) NOT NULL DEFAULT 0,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE(wallet_id, network_chain_id, token_address)
+    )
+  `);
+}
+
+initializeWalletBalanceTable().catch(error => {
+  console.error('Wallet balance initialization:', error.message);
+});
+
+async function getWalletBalanceWalletId(userId) {
+  const result = await pool.query(
+    `SELECT id FROM wallets WHERE user_id = $1 LIMIT 1`,
+    [userId]
+  );
+
+  return result.rows[0]?.id || null;
+}
+
+// Uses the existing database network/token registry.
+async function getWalletBalanceRegistry() {
   const result = await pool.query(`
     SELECT
       n.id AS network_id,
@@ -2053,37 +2077,45 @@ async function getWalletRegistry() {
     WHERE n.is_active = TRUE
       AND t.is_active = TRUE
       AND n.chain_id IS NOT NULL
-    ORDER BY n.rank_priority NULLS LAST,
-             t.rank_priority NULLS LAST,
-             t.symbol
+    ORDER BY
+      n.rank_priority NULLS LAST,
+      t.rank_priority NULLS LAST,
+      t.symbol
   `);
 
   return result.rows;
 }
 
-async function getEvmWalletAddress(walletId) {
+// EVM uses the single existing Master Address.
+// Non-EVM uses its own already-generated address.
+async function getWalletBalanceAddress(walletId, network) {
+  const family = String(network.network_family || 'evm').toLowerCase();
+
+  const networkId = family === 'evm'
+    ? 'evm-master'
+    : String(network.network_key);
+
   const result = await pool.query(`
     SELECT address
     FROM wallet_addresses
     WHERE wallet_id = $1
-      AND network_id = 'EVM_MASTER'
+      AND LOWER(network_id) = LOWER($2)
     LIMIT 1
-  `, [walletId]);
+  `, [walletId, networkId]);
 
   return result.rows[0]?.address || null;
 }
 
-async function getEvmBalance(network, coin, walletAddress) {
+async function getWalletEvmBalance(network, coin, address) {
   if (!network.rpc_url) {
     throw new Error('RPC_NOT_CONFIGURED');
   }
 
-  if (!ethers.isAddress(walletAddress)) {
-    throw new Error('INVALID_EVM_WALLET_ADDRESS');
+  if (!ethers.isAddress(address)) {
+    throw new Error('INVALID_EVM_ADDRESS');
   }
 
   const provider = new ethers.JsonRpcProvider(network.rpc_url);
-
   const rpcNetwork = await provider.getNetwork();
 
   if (rpcNetwork.chainId !== BigInt(network.chain_id)) {
@@ -2092,53 +2124,62 @@ async function getEvmBalance(network, coin, walletAddress) {
 
   const tokenAddress = String(coin.token_address || '').trim();
 
-  // Native coin
-  if (
+  const isNative =
     !tokenAddress ||
     tokenAddress === '0' ||
     tokenAddress.toLowerCase() ===
-      '0x0000000000000000000000000000000000000000'
-  ) {
-    const rawBalance = await provider.getBalance(walletAddress);
+      '0x0000000000000000000000000000000000000000';
 
-    const decimals = Number(
-      network.network_details?.native_decimals ?? 18
-    );
+  if (isNative) {
+    const raw = await provider.getBalance(address);
 
     return {
-      rawBalance: rawBalance.toString(),
-      decimals
+      rawBalance: raw.toString(),
+      decimals: Number(
+        network.network_details?.native_decimals ?? 18
+      )
     };
   }
 
-  // ERC20 token
   if (!ethers.isAddress(tokenAddress)) {
     throw new Error('INVALID_TOKEN_CONTRACT_ADDRESS');
   }
 
   const contract = new ethers.Contract(
     tokenAddress,
-    WALLET_ERC20_ABI,
+    WALLET_BALANCE_ERC20_ABI,
     provider
   );
 
-  const [rawBalance, decimals] = await Promise.all([
-    contract.balanceOf(walletAddress),
+  const [raw, decimals] = await Promise.all([
+    contract.balanceOf(address),
     contract.decimals()
   ]);
 
   return {
-    rawBalance: rawBalance.toString(),
+    rawBalance: raw.toString(),
     decimals: Number(decimals)
   };
 }
 
-async function saveWalletBalance(walletId, network, coin, result) {
-  const formattedBalance = ethers.formatUnits(
-    BigInt(result.rawBalance),
-    result.decimals
-  );
+async function saveWalletBalance(
+  walletId,
+  network,
+  coin,
+  balanceResult
+) {
+  const raw = BigInt(String(balanceResult.rawBalance));
+  const decimals = Number(balanceResult.decimals);
 
+  if (raw < 0n) {
+    throw new Error('INVALID_RAW_BALANCE');
+  }
+
+  if (!Number.isInteger(decimals) || decimals < 0 || decimals > 255) {
+    throw new Error('INVALID_DECIMALS');
+  }
+
+  const balance = ethers.formatUnits(raw, decimals);
   const price = String(coin.rate_usd || 0);
   const tokenAddress = String(coin.token_address || '').trim();
 
@@ -2155,8 +2196,7 @@ async function saveWalletBalance(walletId, network, coin, result) {
     )
     VALUES (
       $1, $2, $3, $4,
-      $5::numeric,
-      $6::numeric,
+      $5::numeric, $6::numeric,
       ($5::numeric * $6::numeric),
       NOW()
     )
@@ -2165,223 +2205,6 @@ async function saveWalletBalance(walletId, network, coin, result) {
       network_chain_id,
       token_address
     )
-    DO UPDATE SET
-      balance_raw = EXCLUDED.balance_raw,
-      balance = EXCLUDED.balance,
-      price_usd = EXCLUDED.price_usd,
-      value_usd = EXCLUDED.value_usd,
-      updated_at = NOW()
-  `, [
-    walletId,
-    network.chain_id,
-    tokenAddress,
-    result.rawBalance,
-    formattedBalance,
-    price
-  ]);
-
-  return {
-    network: network.network_name,
-    chainId: network.chain_id,
-    symbol: coin.token_symbol,
-    name: coin.token_name,
-    balance: formattedBalance,
-    priceUsd: price
-  };
-}
-
-// Refresh all active database-listed coins for this wallet.
-app.post('/api/wallet/balances/refresh', requireAuth, async (req, res) => {
-  try {
-    const walletId = req.user.walletId;
-
-    if (!walletId) {
-      return res.status(401).json({ error: 'WALLET_NOT_FOUND' });
-    }
-
-    const registry = await getWalletRegistry();
-
-    const updated = [];
-    const skipped = [];
-
-    let evmAddress = null;
-
-    for (const coin of registry) {
-      try {
-        const network = {
-          network_key: coin.network_key,
-          network_name: coin.network_name,
-          chain_id: coin.chain_id,
-          rpc_url: coin.rpc_url,
-          network_details: coin.network_details || {},
-          network_family: String(coin.network_family || 'evm').toLowerCase()
-        };
-
-        const family = network.network_family;
-
-        let balanceResult;
-
-        if (family === 'evm') {
-          if (!evmAddress) {
-            evmAddress = await getEvmWalletAddress(walletId);
-          }
-
-          if (!evmAddress) {
-            throw new Error('EVM_ADDRESS_NOT_FOUND');
-          }
-
-          balanceResult = await getEvmBalance(
-            network,
-            coin,
-            evmAddress
-          );
-        } else {
-          const adapter = walletBalanceAdapters.get(family);
-
-          if (!adapter) {
-            throw new Error('NON_EVM_ADAPTER_NOT_REGISTERED');
-          }
-
-          balanceResult = await adapter.getBalance({
-            walletId,
-            network,
-            coin,
-            pool
-          });
-        }
-
-        if (
-          !balanceResult ||
-          balanceResult.rawBalance === undefined ||
-          !Number.isInteger(Number(balanceResult.decimals)) ||
-          Number(balanceResult.decimals) < 0 ||
-          Number(balanceResult.decimals) > 255
-        ) {
-          throw new Error('INVALID_BALANCE_ADAPTER_RESPONSE');
-        }
-
-        const saved = await saveWalletBalance(
-          walletId,
-          network,
-          coin,
-          {
-            rawBalance: String(balanceResult.rawBalance),
-            decimals: Number(balanceResult.decimals)
-          }
-        );
-
-        updated.push(saved);
-
-      } catch (error) {
-        skipped.push({
-          symbol: coin.token_symbol,
-          chainId: coin.chain_id,
-          reason: error.message
-        });
-      }
-    }
-
-    return res.json({
-      success: true,
-      totalCoins: registry.length,
-      updatedCount: updated.length,
-      skippedCount: skipped.length,
-      updated,
-      skipped
-    });
-
-  } catch (error) {
-    console.error('Wallet balance refresh:', error.message);
-
-    return res.status(500).json({
-      success: false,
-      error: 'BALANCE_REFRESH_FAILED'
-    });
-  }
-});
-
-// Read cached wallet balances.
-app.get('/api/wallet/balances', requireAuth, async (req, res) => {
-  try {
-    const result = await pool.query(`
-      SELECT
-        network_chain_id,
-        token_address,
-        balance_raw,
-        balance,
-        price_usd,
-        value_usd,
-        updated_at
-      FROM wallet_balances
-      WHERE wallet_id = $1
-      ORDER BY value_usd DESC
-    `, [req.user.walletId]);
-
-    return res.json({
-      success: true,
-      balances: result.rows
-    });
-
-  } catch (error) {
-    console.error('Wallet balance read:', error.message);
-
-    return res.status(500).json({
-      success: false,
-      error: 'BALANCE_READ_FAILED'
-    });
-  }
-});
-
-// Database-driven coin list for Manage Coins.
-app.get('/api/wallet/coins', requireAuth, async (req, res) => {
-  try {
-    const result = await pool.query(`
-      SELECT
-        n.network_key,
-        n.name AS network_name,
-        n.chain_id,
-        n.logo_url AS network_logo,
-        t.id AS token_id,
-        t.name,
-        t.symbol,
-        t.token_address,
-        t.decimals,
-        t.logo_url,
-        t.rate_usd,
-        t.is_verified,
-        t.rank_priority
-      FROM networks n
-      INNER JOIN tokens t
-        ON t.network_chain_id = n.chain_id
-      WHERE n.is_active = TRUE
-        AND t.is_active = TRUE
-      ORDER BY
-        n.rank_priority NULLS LAST,
-        t.rank_priority NULLS LAST,
-        t.symbol
-    `);
-
-    return res.json({
-      success: true,
-      total: result.rows.length,
-      coins: result.rows
-    });
-
-  } catch (error) {
-    console.error('Wallet coin list:', error.message);
-
-    return res.status(500).json({
-      success: false,
-      error: 'WALLET_COINS_READ_FAILED'
-    });
-  }
-});
-
-// Complete saveWalletBalance() from the previous code
-
-    VALUES ($1,$2,$3,$4,$5::numeric,$6::numeric,
-            ($5::numeric * $6::numeric),NOW())
-    ON CONFLICT (wallet_id,network_chain_id,token_address)
     DO UPDATE SET
       balance_raw = EXCLUDED.balance_raw,
       balance = EXCLUDED.balance,
@@ -2402,158 +2225,199 @@ app.get('/api/wallet/coins', requireAuth, async (req, res) => {
     chainId: network.chain_id,
     symbol: coin.token_symbol,
     name: coin.token_name,
+    tokenAddress,
     balance,
     priceUsd: price
   };
 }
 
-// REFRESH BALANCES: EVM + NON-EVM
-app.post('/api/wallet/balances/refresh', requireAuth, async (req, res) => {
-  try {
-    const walletId = await getWalletId(req.user.id);
+// ------------------------------------------------------------
+// REFRESH ALL ACTIVE EVM + NON-EVM BALANCES
+// ------------------------------------------------------------
 
-    if (!walletId) {
-      return res.status(404).json({ error: 'WALLET_NOT_FOUND' });
-    }
+app.post(
+  '/api/wallet/balances/refresh',
+  requireAuth,
+  async (req, res) => {
+    try {
+      const walletId = await getWalletBalanceWalletId(req.user.id);
 
-    const registry = await getWalletRegistry();
-    const updated = [];
-    const skipped = [];
-    const addressCache = new Map();
+      if (!walletId) {
+        return res.status(404).json({
+          success: false,
+          error: 'WALLET_NOT_FOUND'
+        });
+      }
 
-    for (const coin of registry) {
-      try {
-        const network = {
-          network_key: coin.network_key,
-          network_name: coin.network_name,
-          chain_id: coin.chain_id,
-          rpc_url: coin.rpc_url,
-          network_details: coin.network_details || {},
-          network_family: String(coin.network_family || 'evm').toLowerCase()
-        };
+      const registry = await getWalletBalanceRegistry();
+      const updated = [];
+      const skipped = [];
+      const addressCache = new Map();
 
-        const family = network.network_family;
+      for (const coin of registry) {
+        try {
+          const network = {
+            network_key: coin.network_key,
+            network_name: coin.network_name,
+            chain_id: coin.chain_id,
+            rpc_url: coin.rpc_url,
+            network_details: coin.network_details || {},
+            network_family: String(
+              coin.network_family || 'evm'
+            ).toLowerCase()
+          };
 
-        let address = addressCache.get(
-          family === 'evm' ? 'evm-master' : network.network_key
-        );
+          const family = network.network_family;
+          const addressKey = family === 'evm'
+            ? 'evm-master'
+            : String(network.network_key);
 
-        if (!address) {
-          address = await getStoredWalletAddress(walletId, network);
+          let address = addressCache.get(addressKey);
 
-          if (address) {
-            addressCache.set(
-              family === 'evm' ? 'evm-master' : network.network_key,
+          if (!address) {
+            address = await getWalletBalanceAddress(
+              walletId,
+              network
+            );
+
+            if (address) {
+              addressCache.set(addressKey, address);
+            }
+          }
+
+          if (!address) {
+            throw new Error('WALLET_ADDRESS_NOT_FOUND');
+          }
+
+          let balanceResult;
+
+          if (family === 'evm') {
+            balanceResult = await getWalletEvmBalance(
+              network,
+              coin,
               address
             );
-          }
-        }
+          } else {
+            const adapter = walletBalanceAdapters.get(family);
 
-        if (!address) {
-          throw new Error('WALLET_ADDRESS_NOT_FOUND');
-        }
+            if (!adapter) {
+              throw new Error(
+                'NON_EVM_BALANCE_ADAPTER_NOT_REGISTERED'
+              );
+            }
 
-        let balanceResult;
-
-        if (family === 'evm') {
-          balanceResult = await getEvmWalletBalance(
-            network,
-            coin,
-            address
-          );
-        } else {
-          const adapter = walletBalanceAdapters.get(family);
-
-          if (!adapter) {
-            throw new Error('NON_EVM_BALANCE_ADAPTER_NOT_REGISTERED');
+            balanceResult = await adapter.getBalance({
+              address,
+              walletId,
+              network,
+              coin,
+              pool
+            });
           }
 
-          balanceResult = await adapter.getBalance({
-            address,
+          if (
+            !balanceResult ||
+            balanceResult.rawBalance === undefined
+          ) {
+            throw new Error('INVALID_BALANCE_RESPONSE');
+          }
+
+          const saved = await saveWalletBalance(
             walletId,
             network,
             coin,
-            pool
+            balanceResult
+          );
+
+          updated.push(saved);
+
+        } catch (error) {
+          skipped.push({
+            network: coin.network_name,
+            symbol: coin.token_symbol,
+            chainId: coin.chain_id,
+            reason: error.message
           });
         }
+      }
 
-        if (
-          !balanceResult ||
-          balanceResult.rawBalance === undefined
-        ) {
-          throw new Error('INVALID_BALANCE_RESPONSE');
-        }
+      return res.json({
+        success: true,
+        totalCoins: registry.length,
+        updatedCount: updated.length,
+        skippedCount: skipped.length,
+        updated,
+        skipped
+      });
 
-        updated.push(await saveWalletBalance(
-          walletId,
-          network,
-          coin,
-          balanceResult
-        ));
+    } catch (error) {
+      console.error(
+        'Wallet balance refresh:',
+        error.message
+      );
 
-      } catch (error) {
-        skipped.push({
-          network: coin.network_name,
-          symbol: coin.token_symbol,
-          chainId: coin.chain_id,
-          reason: error.message
+      return res.status(500).json({
+        success: false,
+        error: 'BALANCE_REFRESH_FAILED'
+      });
+    }
+  }
+);
+
+// ------------------------------------------------------------
+// READ SAVED WALLET BALANCES
+// ------------------------------------------------------------
+
+app.get(
+  '/api/wallet/balances',
+  requireAuth,
+  async (req, res) => {
+    try {
+      const walletId = await getWalletBalanceWalletId(
+        req.user.id
+      );
+
+      if (!walletId) {
+        return res.status(404).json({
+          success: false,
+          error: 'WALLET_NOT_FOUND'
         });
       }
+
+      const result = await pool.query(`
+        SELECT
+          network_chain_id,
+          token_address,
+          balance_raw,
+          balance,
+          price_usd,
+          value_usd,
+          updated_at
+        FROM wallet_balances
+        WHERE wallet_id = $1
+        ORDER BY value_usd DESC
+      `, [walletId]);
+
+      return res.json({
+        success: true,
+        total: result.rows.length,
+        balances: result.rows
+      });
+
+    } catch (error) {
+      console.error(
+        'Wallet balance read:',
+        error.message
+      );
+
+      return res.status(500).json({
+        success: false,
+        error: 'BALANCE_READ_FAILED'
+      });
     }
-
-    return res.json({
-      success: true,
-      totalCoins: registry.length,
-      updatedCount: updated.length,
-      skippedCount: skipped.length,
-      updated,
-      skipped
-    });
-
-  } catch (error) {
-    console.error('Wallet balance refresh:', error.message);
-    return res.status(500).json({
-      success: false,
-      error: 'BALANCE_REFRESH_FAILED'
-    });
   }
-});
+);
 
-// READ CACHED BALANCES
-app.get('/api/wallet/balances', requireAuth, async (req, res) => {
-  try {
-    const walletId = await getWalletId(req.user.id);
-
-    if (!walletId) {
-      return res.status(404).json({ error: 'WALLET_NOT_FOUND' });
-    }
-
-    const result = await pool.query(`
-      SELECT
-        network_chain_id,
-        token_address,
-        balance_raw,
-        balance,
-        price_usd,
-        value_usd,
-        updated_at
-      FROM wallet_balances
-      WHERE wallet_id = $1
-      ORDER BY value_usd DESC
-    `, [walletId]);
-
-    return res.json({
-      success: true,
-      balances: result.rows
-    });
-
-  } catch (error) {
-    console.error('Wallet balance read:', error.message);
-    return res.status(500).json({
-      success: false,
-      error: 'BALANCE_READ_FAILED'
-    });
-  }
-});
-
-
+// ============================================================
+// END PART 5
+// ============================================================
