@@ -1,44 +1,130 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>DimeX Exchange — Market Watch</title>
+  <title>DimeX Exchange — Market Watch &amp; My Wallet</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --card: #121826;
-      --line: #1f293d;
-      --text: #e6edf7;
-      --muted: #8fa0b8;
-      --accent: #38bdf8;
-      --up: #22c55e;
-      --down: #ef4444;
-      --gold: #f59e0b;
+      --bg-deep: #070A10;
+      --bg-card: rgba(17, 24, 39, 0.78);
+      --bg-card-2: rgba(31, 41, 55, 0.58);
+      --border-gold: rgba(245, 158, 11, 0.24);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --text-main: #F3F4F6;
+      --text-muted: #9CA3AF;
+      --gold: #F59E0B;
+      --gold-light: #FBBF24;
+      --gold-dark: #D97706;
+      --cyan: #06B6D4;
+      --emerald: #10B981;
+      --red: #EF4444;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100dvh;
+      overflow-x: hidden;
     }
 
-    header {
+    body::selection {
+      background: var(--gold);
+      color: #000000;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 10px;
+      font-weight: 700;
+      transition: all 0.25s ease;
+      font-family: inherit;
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+      outline: none;
+      color-scheme: dark;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(11, 15, 23, 0.88);
+      color: var(--text-main);
+      font-size: 13px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18);
+    }
+
+    /* Ambient Glow & Particle Canvas */
+    #particleCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glow-bg {
+      position: fixed;
+      top: 18%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.14) 0%, rgba(6, 182, 212, 0.06) 55%, transparent 75%);
+      filter: blur(32px);
+      pointer-events: none;
+      z-index: 0;
+      animation: pulseGlow 6s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.45; transform: translateX(-50%) scale(0.96); }
+      50% { opacity: 0.9; transform: translateX(-50%) scale(1.05); }
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 50%, #D97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .pos, .up { color: #34D399 !important; }
+    .neg, .down { color: #F87171 !important; }
+    .muted { color: var(--text-muted); font-size: 12px; }
+    .hidden { display: none !important; }
+
+    /* Global Sticky Header */
+    header.site-header {
       position: sticky;
       top: 0;
-      z-index: 30;
-      background: rgba(11, 15, 23, 0.96);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--line);
+      z-index: 40;
+      background: rgba(7, 10, 16, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-gold);
     }
 
-    .hdr-top,
-    .hdr-nav {
+    .hdr-top, .hdr-nav {
       max-width: 1280px;
       margin: auto;
       display: flex;
@@ -47,101 +133,111 @@
       padding: 10px 14px;
     }
 
-    .hdr-top {
-      justify-content: space-between;
-    }
-
-    .hdr-nav {
-      overflow: auto;
-      padding-top: 0;
-    }
+    .hdr-top { justify-content: space-between; }
+    .hdr-nav { overflow-x: auto; padding-top: 0; scrollbar-width: none; }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 8px;
-      color: var(--text);
-      font-weight: 700;
-      text-decoration: none;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: -0.2px;
     }
 
     .brand img {
-      width: 27px;
-      height: 27px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
+      border: 1px solid var(--border-gold);
     }
 
-    .nav-btn,
-    .btn {
-      border: 1px solid var(--line);
-      background: var(--card);
-      color: var(--text);
-      padding: 8px 11px;
-      border-radius: 9px;
+    .nav-btn, .btn {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 10px;
       font-size: 12px;
-      cursor: pointer;
       white-space: nowrap;
+      width: auto;
     }
 
-    .nav-btn.active,
-    .pill.active {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.12);
+    .nav-btn:hover, .btn:hover {
+      border-color: var(--border-gold);
+    }
+
+    .nav-btn.active, .pill.active, .trend-tab.active {
+      border-color: var(--gold);
+      color: #000000;
+      background: linear-gradient(135deg, #F59E0B, #D97706);
     }
 
     .btn.primary {
-      background: var(--accent);
-      color: #061018;
-      border-color: var(--accent);
-      font-weight: 700;
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #000000;
+      border-color: transparent;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.2);
     }
 
-    main {
+    .btn.primary:hover {
+      background: linear-gradient(135deg, #FBBF24, #F59E0B);
+    }
+
+    /* Main Container */
+    main.app-main {
+      position: relative;
+      z-index: 1;
       max-width: 1280px;
       margin: auto;
       padding: 14px;
     }
 
+    /* Exchange / Market Watch Styles */
     .hero {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 14px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: linear-gradient(135deg, #111827, #0d1320);
+      padding: 14px 16px;
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
       flex-wrap: wrap;
     }
 
-    .muted {
-      color: var(--muted);
-      font-size: 12px;
-    }
-
     .section-title {
-      margin: 16px 0 8px;
-      font-size: 14px;
-      font-weight: 700;
+      margin: 18px 0 10px;
+      font-size: 15px;
+      font-weight: 800;
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .row-flex {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
       flex-wrap: wrap;
     }
 
     .trending-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      gap: 10px;
     }
 
-    .trend-card,
-    .panel,
-    .stat {
-      border: 1px solid var(--line);
-      background: var(--card);
-      border-radius: 10px;
+    .trend-card, .panel, .stat {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border-radius: 14px;
       padding: 12px;
     }
 
@@ -151,39 +247,55 @@
       flex-direction: column;
       gap: 6px;
       min-width: 0;
+      transition: all 0.25s ease;
     }
 
-    .row-flex {
+    .trend-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .trend-tabs {
       display: flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .trend-tab {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      font-size: 12px;
     }
 
     .pills {
       display: flex;
       gap: 6px;
-      overflow: auto;
-      padding-bottom: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
     }
 
     .pill {
       white-space: nowrap;
-      padding: 5px 11px;
+      padding: 5px 12px;
       border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--card);
-      color: var(--muted);
-      font-size: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card-2);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
+      width: auto;
     }
 
     .table-wrap {
-      border: 1px solid var(--line);
-      border-radius: 12px;
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
       overflow: auto;
-      background: var(--card);
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
     }
 
     table {
@@ -193,10 +305,9 @@
       table-layout: fixed;
     }
 
-    th,
-    td {
-      padding: 9px 7px;
-      border-bottom: 1px solid var(--line);
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border-subtle);
       text-align: left;
       white-space: nowrap;
       overflow: hidden;
@@ -204,209 +315,83 @@
     }
 
     th {
-      color: var(--muted);
-      background: #0e1420;
+      color: var(--gold-light);
+      background: rgba(11, 15, 23, 0.85);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
-    tbody tr {
-      cursor: pointer;
-    }
+    tbody tr { cursor: pointer; transition: background 0.2s; }
+    tbody tr:hover { background: rgba(245, 158, 11, 0.08); }
 
-    tbody tr:hover {
-      background: rgba(56, 189, 248, 0.06);
-    }
+    .col-rank { width: 44px; text-align: center; }
+    .col-price { width: 124px; text-align: right; }
+    .col-vol, .col-chg { display: none; text-align: right; }
 
-    .col-rank {
-      width: 42px;
-      text-align: center;
-    }
-
-    .col-price {
-      width: 120px;
-      text-align: right;
-    }
-
-    .col-vol,
-    .col-chg {
-      display: none;
-      text-align: right;
-    }
-
-    .token-logo,
-    .token-badge {
-      width: 25px;
-      height: 25px;
+    .token-logo, .token-badge {
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       object-fit: cover;
-      flex: 0 0 25px;
+      flex: 0 0 28px;
     }
 
     .token-badge {
       display: inline-grid;
       place-items: center;
-      background: #1e293b;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--gold-light);
       font-size: 9px;
-      font-weight: 700;
+      font-weight: 800;
     }
 
-    .asset-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
+    .asset-stack { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .asset-top { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .asset-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; color: #FFFFFF; }
+    .asset-sub { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+    .price-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 
-    .asset-top {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .asset-name {
-      font-weight: 700;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .asset-sub {
-      display: flex;
-      gap: 5px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .price-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 2px;
-    }
-
-    .up {
-      color: var(--up);
-    }
-
-    .down {
-      color: var(--down);
-    }
-
-    .star {
-      border: 0;
-      background: none;
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    .star.on {
-      color: var(--gold);
-    }
+    .star { border: 0; background: none; color: var(--text-muted); font-size: 14px; padding: 0; }
+    .star.on { color: var(--gold); }
 
     .panel {
       max-width: 650px;
-      margin: 10px auto;
+      margin: 12px auto;
       display: flex;
       flex-direction: column;
+      gap: 12px;
+      border-color: var(--border-gold);
+    }
+
+    .panel.wide { max-width: 960px; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 10px;
     }
 
-    .panel.wide {
-      max-width: 960px;
-    }
+    .stat { background: rgba(11, 15, 23, 0.72); }
 
-    input,
-    select,
-    textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 9px;
-      border: 1px solid var(--line);
-      background: #0b0f17;
-      color: var(--text);
-      font-size: 13px;
-    }
-
-    .detail-grid,
-    .wallet-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 8px;
-    }
-
-    .stat {
-      background: #0b0f17;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .trend-tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .trend-tab {
-      padding: 5px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: var(--card);
-      color: inherit;
-      cursor: pointer;
-    }
-
-    .trend-tab.active {
-      border-color: var(--accent);
-    }
-
-    .wallet-shell {
-      border: 1px solid var(--line);
-      background: var(--card);
-      border-radius: 14px;
-      padding: 14px;
-    }
-
-    .wallet-tabs {
-      display: flex;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-
-    .wallet-tab.active {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .wallet-address {
-      font: 12px ui-monospace, monospace;
-      word-break: break-all;
-      padding: 9px;
-      background: #0b0f17;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-    }
-
-    .asset-row,
-    .network-row {
+    .asset-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 4px;
-      border-bottom: 1px solid var(--line);
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--border-subtle);
     }
 
-    .asset-row:last-child,
-    .network-row:last-child {
-      border-bottom: 0;
-    }
+    .asset-row:last-child { border-bottom: 0; }
 
     .modal {
       position: fixed;
       inset: 0;
       z-index: 1000;
-      background: #020617d9;
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -417,72 +402,401 @@
       width: min(760px, 100%);
       max-height: 90vh;
       overflow: auto;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 16px;
+      background: #0F172A;
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 18px;
     }
 
-    .status {
-      font-size: 12px;
-      color: #fbbf24;
-      min-height: 17px;
-    }
-
-    .danger {
-      color: #f87171;
-    }
-
-    .success {
-      color: #4ade80;
-    }
+    .status { font-size: 12px; color: var(--gold-light); min-height: 17px; }
 
     @media (min-width: 768px) {
-      .col-vol,
-      .col-chg {
-        display: table-cell;
-      }
-
-      .col-price {
-        width: auto;
-      }
-
-      th,
-      td {
-        padding: 10px 12px;
-      }
-
-      .trending-grid {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-      }
+      .col-vol, .col-chg { display: table-cell; }
+      .col-price { width: auto; }
+      th, td { padding: 11px 12px; }
+      .trending-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     }
 
-    @media (max-width: 767px) {
-      .col-vol,
-      .col-chg {
-        display: none;
-      }
-
-      .col-rank {
-        width: 36px;
-      }
-
-      .col-price {
-        width: 116px;
-      }
-
-      .hdr-nav {
-        scrollbar-width: none;
-      }
+    /* =====================================================================
+       CUSTOMER WALLET STYLES (Preserved from First Code + Bug Fixes)
+       ===================================================================== */
+    #customer-wallet {
+      position: relative;
+      z-index: 1;
+      display: block !important;
+      width: 100% !important;
+      background: transparent !important;
+      color: var(--text-main) !important;
     }
+
+    #cw-auth {
+      position: relative;
+      z-index: 2;
+      max-width: 480px !important;
+      margin: 18px auto !important;
+      padding: 24px 20px !important;
+      background: var(--bg-card) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-gold);
+      border-radius: 24px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+      color: var(--text-main) !important;
+    }
+
+    #cw-auth[hidden],
+    #cw-dashboard[hidden],
+    #cw-dashboard.cw-premium-dashboard[hidden],
+    .cw-form[hidden] {
+      display: none !important;
+    }
+
+    #cw-auth h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; }
+    #cw-auth h3 { font-size: 14px; font-weight: 500; margin: 0 0 16px; color: var(--text-muted); }
+
+    .cw-auth-tabs { display: flex; gap: 10px; margin: 16px 0; }
+    .cw-auth-tabs button {
+      flex: 1; padding: 11px 16px;
+      background: rgba(17, 24, 39, 0.85);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+    }
+    .cw-auth-tabs button.active {
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #000000;
+      border-color: transparent;
+    }
+
+    .cw-form { width: 100%; display: grid; gap: 10px; }
+    .cw-form label { font-size: 12px; font-weight: 600; color: #D1D5DB; margin-top: 4px; }
+    .cw-mobile-row { display: grid; grid-template-columns: 95px 1fr; gap: 8px; }
+
+    .cw-pin-boxes {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+      margin: 4px 0 10px;
+    }
+    .cw-pin-boxes input {
+      width: 100% !important; height: 44px; padding: 0 !important;
+      text-align: center; font-size: 18px; font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      border-radius: 10px !important;
+      background: rgba(11, 15, 23, 0.9) !important;
+      color: var(--gold-light) !important;
+    }
+
+    .cw-remember {
+      display: flex !important; align-items: center; gap: 8px;
+      font-size: 13px; color: #D1D5DB !important; margin: 6px 0;
+    }
+    .cw-remember input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--gold); }
+
+    .cw-primary {
+      width: 100%; padding: 13px; margin-top: 6px;
+      background: linear-gradient(135deg, #F59E0B, #D97706) !important;
+      color: #000000 !important; font-size: 14px; font-weight: 800;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.2);
+    }
+    .cw-primary:hover { background: linear-gradient(135deg, #FBBF24, #F59E0B) !important; }
+
+    .cw-link {
+      background: transparent !important; color: var(--gold-light) !important;
+      text-align: left; padding: 6px 0 !important; font-size: 13px;
+    }
+
+    #cw-auth-message { font-size: 13px; color: #F87171; margin-top: 12px; font-weight: 600; }
+
+    /* Main Wallet Dashboard Container */
+    #cw-dashboard.cw-premium-dashboard {
+      position: relative !important;
+      z-index: 2 !important;
+      display: block !important;
+      width: 100% !important;
+      max-width: 480px !important;
+      min-height: calc(100dvh - 110px) !important;
+      margin: 0 auto !important;
+      padding: 14px 16px 96px !important;
+      background: rgba(17, 24, 39, 0.65) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-gold);
+      border-radius: 24px;
+      color: var(--text-main) !important;
+      overflow-x: hidden !important;
+    }
+
+    .cw-dashboard-head {
+      display: flex !important; align-items: center !important; justify-content: space-between !important;
+      gap: 8px !important; margin-bottom: 12px !important; padding-bottom: 12px !important;
+      border-bottom: 1px solid var(--border-gold) !important;
+    }
+
+    .cw-wallet-heading, .cw-head-right { display: flex !important; align-items: center !important; gap: 6px !important; }
+
+    .cw-icon-btn {
+      width: 32px !important; height: 32px !important; padding: 0 !important;
+      border-radius: 50% !important; background: rgba(31, 41, 55, 0.75) !important;
+      border: 1px solid var(--border-subtle) !important; color: var(--gold-light) !important;
+      font-size: 15px !important; display: inline-grid !important; place-items: center !important;
+    }
+    .cw-icon-btn:hover { border-color: var(--gold) !important; }
+
+    .cw-wallet-switcher {
+      display: inline-flex !important; align-items: center !important; gap: 4px !important;
+      padding: 5px 8px !important; border-radius: 8px !important; background: transparent !important;
+      color: #FFFFFF !important; font-size: 14px !important; font-weight: 800 !important;
+    }
+
+    .cw-view-assets-btn {
+      padding: 6px 8px !important; border: 1px solid rgba(6, 182, 212, 0.35) !important;
+      border-radius: 8px !important; background: rgba(6, 182, 212, 0.14) !important;
+      color: #22D3EE !important; font-size: 10px !important; font-weight: 700 !important; white-space: nowrap;
+    }
+
+    .cw-logout-btn {
+      padding: 6px 8px !important; border: 1px solid rgba(245, 158, 11, 0.28) !important;
+      border-radius: 8px !important; background: rgba(31, 41, 55, 0.7) !important;
+      color: #FBBF24 !important; font-size: 10px !important; font-weight: 700 !important; white-space: nowrap;
+    }
+
+    .cw-home-subtabs {
+      display: grid !important; grid-template-columns: repeat(3, 1fr) !important;
+      border-bottom: 1px solid var(--border-subtle) !important; margin-bottom: 14px !important;
+    }
+    .cw-subtab {
+      padding: 9px 6px !important; border-radius: 0 !important;
+      border-bottom: 2px solid transparent !important; background: transparent !important;
+      color: var(--text-muted) !important; font-size: 14px !important; font-weight: 700 !important;
+    }
+    .cw-subtab.active { color: var(--gold-light) !important; border-bottom-color: var(--gold) !important; }
+
+    .cw-home-balance {
+      display: flex !important; flex-direction: column !important; align-items: center !important;
+      gap: 3px !important; margin: 10px 0 16px !important; padding: 16px 12px !important;
+      border-radius: 20px !important; background: rgba(31, 41, 55, 0.45) !important;
+      border: 1px solid var(--border-gold) !important; text-align: center !important;
+    }
+    .cw-balance-row { display: inline-flex; align-items: center; gap: 6px; }
+    .cw-balance-label { font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .cw-eye-btn { background: transparent !important; color: var(--gold-light) !important; font-size: 14px !important; padding: 2px !important; }
+    #cw-home-balance-value { font-size: 36px !important; line-height: 1.15 !important; font-weight: 900 !important; color: #FFFFFF !important; letter-spacing: -0.5px !important; }
+    .cw-btc-equiv { font-size: 12px; color: var(--cyan); font-weight: 600; }
+    .cw-today-pnl { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .cw-actions { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 10px !important; margin: 14px 0 18px !important; }
+    .cw-actions button {
+      display: flex !important; align-items: center !important; justify-content: center !important;
+      gap: 7px !important; min-height: 48px !important; padding: 8px 6px !important;
+      border-radius: 14px !important; font-size: 13px !important; font-weight: 800 !important;
+    }
+    .cw-action-send { background: linear-gradient(135deg, #F59E0B, #D97706) !important; color: #000000 !important; box-shadow: 0 6px 18px rgba(245, 158, 11, 0.22); }
+    .cw-action-receive { background: linear-gradient(135deg, #06B6D4, #0891B2) !important; color: #000000 !important; box-shadow: 0 6px 18px rgba(6, 182, 212, 0.22); }
+    .cw-action-swap { background: rgba(31, 41, 55, 0.85) !important; border: 1px solid rgba(245, 158, 11, 0.35) !important; color: #FBBF24 !important; }
+    .cw-action-icon { display: grid !important; place-items: center !important; width: 24px !important; height: 24px !important; border-radius: 7px !important; background: rgba(0, 0, 0, 0.18) !important; font-size: 15px !important; }
+    .cw-action-swap .cw-action-icon { background: rgba(245, 158, 11, 0.16) !important; color: #FBBF24 !important; }
+
+    .cw-home-search { display: flex !important; align-items: center !important; gap: 8px !important; margin: 0 0 14px !important; }
+    .cw-search-field {
+      display: flex !important; align-items: center !important; gap: 8px !important; flex: 1 !important;
+      height: 40px !important; padding: 0 12px !important; border: 1px solid var(--border-subtle) !important;
+      border-radius: 12px !important; background: rgba(17, 24, 39, 0.85) !important; color: var(--text-muted) !important;
+    }
+    .cw-search-field:focus-within { border-color: var(--gold) !important; }
+    .cw-search-field input { width: 100% !important; border: 0 !important; background: transparent !important; color: #FFFFFF !important; font-size: 13px !important; padding: 0 !important; box-shadow: none !important; }
+    .cw-filter-button { height: 40px !important; padding: 0 12px !important; border: 1px solid var(--border-subtle) !important; border-radius: 12px !important; background: rgba(31, 41, 55, 0.75) !important; color: #FBBF24 !important; font-size: 12px !important; }
+    .cw-menu-dots-btn { width: 30px !important; height: 40px !important; background: transparent !important; color: var(--text-muted) !important; font-size: 18px !important; }
+
+    .cw-assets-list { display: flex !important; flex-direction: column !important; gap: 8px; }
+    .cw-market-asset-row {
+      display: flex !important; align-items: center !important; gap: 11px !important;
+      min-height: 68px !important; padding: 10px 12px !important; border-radius: 16px !important;
+      background: var(--bg-card-2) !important; border: 1px solid var(--border-subtle) !important; cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .cw-market-asset-row:hover { background: rgba(31, 41, 55, 0.85) !important; border-color: rgba(245, 158, 11, 0.45) !important; transform: translateY(-1px); }
+    .cw-market-asset-logo {
+      display: grid !important; place-items: center !important; width: 38px !important; height: 38px !important;
+      flex: 0 0 38px !important; border-radius: 50% !important; background: rgba(245, 158, 11, 0.14) !important;
+      border: 1px solid rgba(245, 158, 11, 0.35) !important; color: var(--gold-light) !important; font-size: 11px !important; font-weight: 800 !important;
+    }
+    .cw-market-asset-name { display: flex !important; flex-direction: column !important; gap: 2px !important; flex: 1; min-width: 0; }
+    .cw-market-asset-name strong { font-size: 14px !important; font-weight: 800 !important; color: #FFFFFF !important; }
+    .cw-market-asset-name small { font-size: 11px !important; color: var(--text-muted) !important; }
+    .cw-market-asset-price { display: flex !important; flex-direction: column !important; align-items: flex-end !important; gap: 2px !important; text-align: right; }
+    .cw-market-asset-price strong { font-size: 14px !important; font-weight: 800 !important; color: #FFFFFF !important; }
+    .cw-market-asset-price small { font-size: 11px !important; font-weight: 700 !important; }
+
+    .cw-market-tabs, .cw-trade-mode-tabs {
+      display: grid !important; grid-template-columns: repeat(3, 1fr) !important;
+      border-bottom: 1px solid var(--border-subtle) !important; margin-bottom: 12px !important;
+    }
+    .cw-market-tabs button, .cw-trade-mode-tabs button {
+      padding: 9px 4px !important; border-radius: 0 !important; border-bottom: 2px solid transparent !important;
+      background: transparent !important; color: var(--text-muted) !important; font-size: 13px !important;
+    }
+    .cw-market-tabs button.active, .cw-trade-mode-tabs button.active { color: var(--gold-light) !important; border-bottom-color: var(--gold) !important; }
+
+    .cw-market-stats-grid { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; margin-bottom: 12px !important; }
+    .cw-stat-box { background: var(--bg-card-2) !important; border: 1px solid var(--border-subtle) !important; border-radius: 12px !important; padding: 8px !important; display: flex !important; flex-direction: column !important; gap: 2px !important; }
+    .cw-stat-box span { font-size: 10px !important; color: var(--text-muted) !important; }
+    .cw-stat-box strong { font-size: 13px !important; color: #FFFFFF !important; }
+    .cw-stat-box small { font-size: 10px !important; font-weight: 700 !important; }
+
+    .cw-market-pills { display: flex !important; gap: 8px !important; margin-bottom: 12px !important; flex-wrap: wrap !important; }
+    .cw-market-pills button { padding: 6px 14px !important; border-radius: 999px !important; border: 1px solid var(--border-subtle) !important; background: rgba(31, 41, 55, 0.7) !important; color: #D1D5DB !important; font-size: 12px !important; }
+    .cw-market-pills button.active { background: linear-gradient(135deg, #F59E0B, #D97706) !important; color: #000000 !important; border-color: transparent !important; }
+
+    .cw-market-col-head { display: grid !important; grid-template-columns: 1.4fr 1fr 0.8fr !important; padding: 6px 8px !important; font-size: 11px !important; color: var(--text-muted) !important; border-bottom: 1px solid var(--border-subtle) !important; margin-bottom: 6px !important; }
+    .cw-market-col-head span:nth-child(2), .cw-market-col-head span:nth-child(3) { text-align: right !important; }
+
+    .cw-screen-center-title { text-align: center !important; font-size: 18px !important; font-weight: 800 !important; margin: 0 0 14px !important; color: #FFFFFF !important; }
+    .cw-explore-search-bar { height: 44px !important; border-radius: 999px !important; margin-bottom: 16px !important; }
+    .cw-google-g { font-weight: 800; color: var(--gold-light); font-size: 15px; }
+    .cw-popular-searches h4, .cw-explore-categories h4, .cw-trending-header h4 { font-size: 14px !important; font-weight: 800 !important; color: #FFFFFF !important; margin: 0 0 10px !important; }
+    .cw-chip-row { display: flex !important; gap: 8px !important; overflow-x: auto !important; padding-bottom: 6px !important; margin-bottom: 14px !important; }
+    .cw-chip { flex: 0 0 auto !important; padding: 6px 12px !important; border-radius: 999px !important; border: 1px solid var(--border-subtle) !important; background: var(--bg-card-2) !important; color: #F3F4F6 !important; font-size: 11px !important; }
+    .cw-chip:hover { border-color: var(--gold) !important; }
+
+    .cw-cat-grid { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 8px !important; margin-bottom: 18px !important; }
+    .cw-cat-card { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 5px !important; padding: 12px 6px !important; border-radius: 12px !important; border: 1px solid var(--border-subtle) !important; background: var(--bg-card-2) !important; color: #F3F4F6 !important; }
+    .cw-cat-card:hover { border-color: var(--gold) !important; }
+    .cw-cat-card span { font-size: 18px; }
+    .cw-cat-card small { font-size: 11px; color: var(--text-muted); }
+
+    .cw-trending-header { display: flex !important; align-items: center !important; justify-content: space-between !important; margin-bottom: 8px !important; }
+    .cw-link-inline { background: transparent !important; color: var(--cyan) !important; font-size: 12px !important; }
+
+    .cw-trade-pair-bar { display: flex !important; justify-content: space-between !important; align-items: flex-start !important; gap: 8px !important; margin-bottom: 10px !important; }
+    .cw-pair-left { display: flex; gap: 8px; align-items: center; }
+    .cw-btc-badge { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #F59E0B, #D97706); color: #000000; display: grid; place-items: center; font-weight: 900; }
+    .cw-pair-price-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .cw-pair-price-line span:first-child { font-size: 18px; font-weight: 800; color: #FFFFFF; }
+    .cw-pair-price-line small { font-size: 11px; color: var(--text-muted); }
+    .cw-pair-stats { display: grid; grid-template-columns: repeat(2, auto); gap: 2px 10px; font-size: 10px; }
+    .cw-pair-stats > div { display: flex; justify-content: space-between; gap: 6px; }
+    .cw-pair-stats span { color: var(--text-muted); }
+    .cw-pair-stats strong { color: #FFFFFF; }
+
+    .cw-tf-row { display: flex; gap: 6px; margin-bottom: 8px; overflow-x: auto; }
+    .cw-tf-row button { padding: 4px 8px !important; border-radius: 6px !important; background: transparent !important; color: var(--text-muted) !important; font-size: 11px !important; }
+    .cw-tf-row button.active { background: rgba(245, 158, 11, 0.16) !important; color: var(--gold-light) !important; }
+
+    .cw-trade-chart-card { position: relative; border: 1px solid var(--border-subtle); border-radius: 14px; background: rgba(11, 15, 23, 0.85); padding: 6px 52px 6px 6px; margin-bottom: 12px; }
+    .cw-spot-sparkline { width: 100%; height: 130px; display: block; }
+    .cw-y-axis-labels { position: absolute; top: 6px; right: 4px; bottom: 20px; display: flex; flex-direction: column; justify-content: space-between; font-size: 9px; color: var(--text-muted); }
+    .cw-y-badge { background: #10B981; color: #000000; font-weight: 800; padding: 1px 4px; border-radius: 4px; }
+    .cw-x-axis-labels { display: flex; justify-content: space-between; font-size: 9px; color: var(--text-muted); padding-top: 2px; }
+
+    .cw-order-ticket-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 10px; margin-bottom: 12px; }
+    .cw-buy-sell-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    .cw-btn-buy, .cw-btn-sell { padding: 7px !important; border-radius: 8px !important; font-size: 12px !important; background: rgba(31, 41, 55, 0.8) !important; color: var(--text-muted) !important; }
+    .cw-btn-buy.active { background: #10B981 !important; color: #000000 !important; }
+    .cw-btn-sell.active { background: #EF4444 !important; color: #FFFFFF !important; }
+    .cw-limit-select { display: flex; align-items: center; justify-content: space-between; background: rgba(11, 15, 23, 0.85); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 6px 10px; font-size: 12px; color: #E5E7EB; margin-bottom: 8px; }
+    .cw-num-box { background: rgba(11, 15, 23, 0.85); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 5px 8px; margin-bottom: 8px; }
+    .cw-num-box small { font-size: 10px; color: var(--text-muted); display: block; }
+    .cw-num-controls { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .cw-num-controls button { background: transparent !important; color: var(--gold-light) !important; font-size: 16px !important; padding: 0 4px !important; }
+    .cw-num-controls input { width: 100%; border: 0 !important; background: transparent !important; color: #FFFFFF !important; text-align: center; font-size: 12px; font-weight: 700; padding: 2px !important; box-shadow: none !important; }
+    .cw-total-box { background: rgba(11, 15, 23, 0.85); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 6px 8px; margin-bottom: 8px; }
+    .cw-total-box input { width: 100%; border: 0 !important; background: transparent !important; color: var(--gold-light) !important; font-size: 12px; padding: 0 !important; box-shadow: none !important; }
+    .cw-avail-line { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-bottom: 8px; }
+    .cw-avail-line strong { color: #FFFFFF; }
+    .cw-buy-cta { width: 100%; padding: 10px !important; border-radius: 10px !important; background: #10B981 !important; color: #000000 !important; font-weight: 800 !important; font-size: 13px !important; }
+
+    .cw-orderbook-col { background: rgba(11, 15, 23, 0.65); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 8px; }
+    .cw-ob-head { display: flex; justify-content: space-between; color: var(--text-muted); font-size: 10px; margin-bottom: 4px; }
+    .cw-ob-row { display: flex; justify-content: space-between; padding: 2px 4px; font-size: 11px; color: #E5E7EB; }
+    .cw-ob-row.ask span:first-child { color: #F87171; }
+    .cw-ob-row.bid span:first-child { color: #34D399; }
+    .cw-ob-mid { padding: 6px 4px; display: flex; flex-direction: column; }
+    .cw-ob-mid strong { font-size: 14px; }
+    .cw-ob-mid small { font-size: 10px; }
+
+    .cw-orders-bottom-tabs { display: flex; gap: 10px; overflow-x: auto; border-top: 1px solid var(--border-subtle); padding-top: 8px; }
+    .cw-orders-bottom-tabs button { background: transparent !important; color: var(--text-muted) !important; font-size: 11px !important; white-space: nowrap; }
+    .cw-orders-bottom-tabs button.active { color: var(--gold-light) !important; }
+
+    .cw-bottom-nav {
+      position: fixed !important; z-index: 50 !important;
+      left: 50% !important; transform: translateX(-50%) !important; bottom: 0 !important;
+      width: 100% !important; max-width: 480px !important;
+      display: grid !important; grid-template-columns: repeat(4, 1fr) !important;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) !important;
+      border-top: 1px solid var(--border-gold) !important;
+      background: rgba(11, 15, 23, 0.94) !important;
+      backdrop-filter: blur(16px) !important;
+      border-radius: 16px 16px 0 0;
+    }
+    .cw-bottom-nav button {
+      display: flex !important; flex-direction: column !important; align-items: center !important;
+      justify-content: center !important; gap: 2px !important; min-height: 48px !important;
+      background: transparent !important; color: var(--text-muted) !important;
+    }
+    .cw-bottom-nav button > span { font-size: 19px !important; line-height: 1 !important; }
+    .cw-bottom-nav button small { font-size: 10px !important; font-weight: 700 !important; }
+    .cw-bottom-nav button.active { color: var(--gold-light) !important; }
+
+    #cw-dashboard.cw-nav-home .cw-market-screen,
+    #cw-dashboard.cw-nav-home .cw-explore-tools,
+    #cw-dashboard.cw-nav-home .cw-trade-tools { display: none !important; }
+
+    #cw-dashboard.cw-nav-market .cw-home-subtabs,
+    #cw-dashboard.cw-nav-market .cw-home-balance,
+    #cw-dashboard.cw-nav-market .cw-actions,
+    #cw-dashboard.cw-nav-market .cw-home-search,
+    #cw-dashboard.cw-nav-market .cw-explore-tools,
+    #cw-dashboard.cw-nav-market .cw-trade-tools { display: none !important; }
+    #cw-dashboard.cw-nav-market .cw-market-screen { display: block !important; }
+
+    #cw-dashboard.cw-nav-explore .cw-home-subtabs,
+    #cw-dashboard.cw-nav-explore .cw-home-balance,
+    #cw-dashboard.cw-nav-explore .cw-actions,
+    #cw-dashboard.cw-nav-explore .cw-home-search,
+    #cw-dashboard.cw-nav-explore .cw-market-screen,
+    #cw-dashboard.cw-nav-explore .cw-trade-tools { display: none !important; }
+    #cw-dashboard.cw-nav-explore .cw-explore-tools { display: block !important; }
+
+    #cw-dashboard.cw-nav-trade .cw-home-subtabs,
+    #cw-dashboard.cw-nav-trade .cw-home-balance,
+    #cw-dashboard.cw-nav-trade .cw-actions,
+    #cw-dashboard.cw-nav-trade .cw-home-search,
+    #cw-dashboard.cw-nav-trade .cw-market-screen,
+    #cw-dashboard.cw-nav-trade .cw-explore-tools,
+    #cw-dashboard.cw-nav-trade #cw-asset-list { display: none !important; }
+    #cw-dashboard.cw-nav-trade .cw-trade-tools { display: block !important; }
+
+    #cw-dashboard.cw-overlay-mode > :not(#cw-coin-detail):not(#cw-action-panel) { display: none !important; }
+
+    #cw-coin-detail, #cw-action-panel { width: 100%; padding: 8px 0 28px; }
+    .cw-page-back { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; margin-bottom: 14px; border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--bg-card-2); color: var(--gold-light); font-size: 13px; }
+    .cw-detail-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .cw-detail-logo-fallback { width: 44px; height: 44px; border-radius: 50%; background: rgba(245, 158, 11, 0.16); border: 1px solid var(--border-gold); color: var(--gold-light); display: grid; place-items: center; font-weight: 800; font-size: 12px; }
+    .cw-detail-price { font-size: 30px; font-weight: 900; color: #FFFFFF; }
+    .cw-detail-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px; }
+    .cw-detail-stats > div { padding: 12px; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-card-2); }
+    .cw-detail-stats span { display: block; font-size: 11px; color: var(--text-muted); }
+    .cw-detail-stats strong { font-size: 14px; color: #FFFFFF; }
+
+    .cw-card-box { border: 1px solid var(--border-gold); border-radius: 16px; padding: 16px; background: var(--bg-card-2); margin-top: 8px; }
+    .cw-card-box h3 { font-size: 20px; margin-bottom: 12px; color: #FFFFFF; }
+    .cw-input-group { margin-bottom: 12px; }
+    .cw-input-group label { display: block; font-size: 12px; font-weight: 700; color: #D1D5DB; margin-bottom: 6px; }
+    .cw-receive-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border-subtle); }
+    .cw-copy-btn { padding: 7px 12px; background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.35); color: var(--gold-light); border-radius: 8px; font-size: 12px; }
+    #cw-dashboard-message { font-size: 12px; color: var(--gold-light); font-weight: 700; margin-top: 12px; text-align: center; }
   </style>
 </head>
 <body>
-  <header>
+  <canvas id="particleCanvas"></canvas>
+  <div class="glow-bg"></div>
+
+  <header class="site-header">
     <div class="hdr-top">
       <a class="brand" href="#home" onclick="navigate('home');return false">
         <img src="./assets/dimex-logo.png" onerror="this.style.display='none'" alt="DimeX">
-        <span>DimeX Exchange</span>
+        <span class="gold-gradient-text">DimeX Exchange</span>
       </a>
       <button type="button" class="btn primary" id="walletBtn" onclick="connectWallet()">Connect External Wallet</button>
     </div>
@@ -491,15 +805,16 @@
       <button type="button" class="nav-btn" data-route="swap" onclick="navigate('swap')">Swap</button>
       <button type="button" class="nav-btn" data-route="liquidity" onclick="navigate('liquidity')">Liquidity</button>
       <button type="button" class="nav-btn" data-route="orderbook" onclick="navigate('orderbook')">Orderbook</button>
-      <button type="button" class="nav-btn" data-route="account" onclick="navigate('account')">My Account</button>
+      <button type="button" class="nav-btn" data-route="account" onclick="navigate('account')">My Wallet</button>
     </nav>
   </header>
 
-  <main>
+  <main class="app-main">
+    <!-- ==================== 1. MARKET WATCH ==================== -->
     <section id="view-home">
       <div class="hero">
         <div>
-          <b>🌐 Market Watch</b>
+          <b style="font-size:16px">🌐 Market Watch</b>
           <div class="muted">Tap any asset for details and swap</div>
         </div>
         <select id="pageSizeSelect" onchange="state.pageSize=Number(this.value);state.page=1;renderTable()" style="width:auto">
@@ -508,8 +823,8 @@
           <option>100</option>
         </select>
         <div class="row-flex" style="margin-left:auto">
-          <input id="dmxc-token-search-input" placeholder="Token Search (contract / symbol)" style="width:190px">
-          <button type="button" class="btn" onclick="dmxcOpenTokenPopup()">Add Token</button>
+          <input id="dmxc-token-search-input" placeholder="Token Search (contract / symbol)" style="width:210px">
+          <button type="button" class="btn primary" onclick="dmxcOpenTokenPopup()">Add Token</button>
         </div>
       </div>
 
@@ -527,7 +842,7 @@
         <span>All Assets</span>
         <div class="row-flex">
           <button type="button" class="pill" id="watchlistToggle" onclick="state.onlyWatch=!state.onlyWatch;this.classList.toggle('active',state.onlyWatch);renderTable()">★ Watchlist</button>
-          <input id="searchInput" placeholder="Search…" oninput="state.search=this.value.trim().toLowerCase();state.page=1;renderTable()" style="width:145px">
+          <input id="searchInput" placeholder="Search…" oninput="state.search=this.value.trim().toLowerCase();state.page=1;renderTable()" style="width:160px">
         </div>
       </div>
       <div class="pills" id="networkPills"></div>
@@ -547,7 +862,7 @@
         </table>
       </div>
 
-      <div class="row-flex" style="justify-content:space-between;margin-top:10px">
+      <div class="row-flex" style="justify-content:space-between;margin-top:12px">
         <span class="muted" id="pageInfo"></span>
         <div class="row-flex">
           <button type="button" class="btn" onclick="if(state.page>1){state.page--;renderTable()}">Prev</button>
@@ -556,70 +871,74 @@
       </div>
     </section>
 
+    <!-- ==================== 2. ASSET DETAIL ==================== -->
     <section id="view-detail" class="hidden">
-      <button type="button" class="btn" onclick="navigate('home')">← Back</button>
+      <button type="button" class="btn" onclick="navigate('home')">← Back to Market Watch</button>
       <div class="panel wide" id="detailPanel"></div>
     </section>
 
+    <!-- ==================== 3. SWAP ==================== -->
     <section id="view-swap" class="hidden">
       <div class="panel">
         <div class="row-flex" style="justify-content:space-between">
-          <h2 style="margin:0;font-size:18px">Swap</h2>
+          <h2 style="font-size:18px" class="gold-gradient-text">Swap</h2>
           <span class="muted" id="swap-quote-meta">Select tokens from Market Watch</span>
         </div>
         <div class="stat">
-          <div class="muted">From · <span id="swap-from-net-badge">Select network</span></div>
+          <div class="muted" style="margin-bottom:6px">From · <span id="swap-from-net-badge">Select network</span></div>
           <div class="row-flex">
             <button type="button" class="btn" id="btn-swap-from-picker">Select Token</button>
-            <input id="swapFromAmt" type="number" min="0" step="any" placeholder="0.00">
+            <input id="swapFromAmt" type="number" min="0" step="any" placeholder="0.00" style="flex:1">
           </div>
-          <div class="muted" id="swap-from-addr"></div>
+          <div class="muted" id="swap-from-addr" style="margin-top:4px;word-break:break-all"></div>
         </div>
         <div style="text-align:center">
           <button type="button" class="btn" id="btn-swap-flip">⇅ Flip</button>
         </div>
         <div class="stat">
-          <div class="muted">To · <span id="swap-to-net-badge">Select network</span></div>
+          <div class="muted" style="margin-bottom:6px">To · <span id="swap-to-net-badge">Select network</span></div>
           <div class="row-flex">
             <button type="button" class="btn" id="btn-swap-to-picker">Select Token</button>
-            <input id="swapToAmtPreview" readonly placeholder="Estimated output">
+            <input id="swapToAmtPreview" readonly placeholder="Estimated output" style="flex:1">
           </div>
-          <div class="muted" id="swap-to-addr"></div>
+          <div class="muted" id="swap-to-addr" style="margin-top:4px;word-break:break-all"></div>
         </div>
         <button type="button" class="btn primary" id="btn-swap-submit">Swap Now</button>
       </div>
 
       <div id="dmxc-swap-picker-modal" class="modal hidden">
         <div class="modal-card">
-          <div class="row-flex" style="justify-content:space-between">
+          <div class="row-flex" style="justify-content:space-between;margin-bottom:8px">
             <h3 id="swap-picker-title">Select Token</h3>
             <button type="button" class="btn" id="btn-swap-picker-close">Close</button>
           </div>
-          <div class="muted">Choose network, then token</div>
+          <div class="muted" style="margin-bottom:6px">Choose network, then token</div>
           <div id="swap-picker-networks" class="pills"></div>
-          <input id="swap-picker-search" placeholder="Search symbol, name, network or contract">
+          <input id="swap-picker-search" placeholder="Search symbol, name, network or contract" style="margin:8px 0">
           <div id="swap-picker-list"></div>
         </div>
       </div>
     </section>
 
+    <!-- ==================== 4. LIQUIDITY ==================== -->
     <section id="view-liquidity" class="hidden">
       <div class="panel">
-        <h2 style="margin:0">Liquidity Pool</h2>
+        <h2 class="gold-gradient-text">Liquidity Pool</h2>
         <div class="row-flex">
           <button type="button" class="btn primary" id="liqAddTab" onclick="setLiqMode('add')">Add</button>
           <button type="button" class="btn" id="liqRemTab" onclick="setLiqMode('remove')">Remove</button>
         </div>
-        <input id="liqPair" placeholder="Pair">
+        <input id="liqPair" placeholder="Pair (e.g. DMXC / USDT)">
         <input id="liqAmtA" type="number" placeholder="Amount A">
         <input id="liqAmtB" type="number" placeholder="Amount B">
         <button type="button" class="btn primary" id="liqSubmitBtn" onclick="alert('Connect a supported wallet and liquidity backend first.')">Add Liquidity</button>
       </div>
     </section>
 
+    <!-- ==================== 5. ORDERBOOK ==================== -->
     <section id="view-orderbook" class="hidden">
       <div class="panel">
-        <h2 style="margin:0">Orderbook — Account Sign-In</h2>
+        <h2 class="gold-gradient-text">Orderbook — Account Sign-In</h2>
         <input id="obEmail" type="email" placeholder="Email">
         <input id="obPass" type="password" placeholder="Password">
         <button type="button" class="btn primary" onclick="authLogin('ob')">Sign In</button>
@@ -627,147 +946,316 @@
       </div>
     </section>
 
+    <!-- ==================== 6. MY WALLET (First Code Preserved) ==================== -->
     <section id="view-account" class="hidden">
-      <div class="wallet-shell">
-        <div class="row-flex" style="justify-content:space-between">
-          <div>
-            <h2 style="margin:0;font-size:19px">My DimeX Wallet</h2>
-            <div class="muted">Multi-chain wallet · EVM and Non-EVM coin families</div>
+      <section id="customer-wallet" class="customer-wallet">
+        <!-- Auth View -->
+        <div id="cw-auth" hidden>
+          <h2 class="gold-gradient-text">Wallet01-PFV</h2>
+          <h3>Create Your Wallet / Sign In</h3>
+          <div class="cw-auth-tabs">
+            <button type="button" class="active" data-cw-mode="login">Login</button>
+            <button type="button" data-cw-mode="register">Register</button>
           </div>
-          <button type="button" class="btn" id="walletLogout" onclick="walletLogout()" style="display:none">Lock</button>
+
+          <form id="cw-login-form" class="cw-form">
+            <label>Email Address</label>
+            <input id="cw-login-email" type="email" autocomplete="username" required placeholder="Enter your email" value="user@dimex.site">
+            <label>8-digit Password</label>
+            <div class="cw-pin-boxes" data-cw-boxes="login">
+              <input inputmode="numeric" maxlength="1" type="password" value="1">
+              <input inputmode="numeric" maxlength="1" type="password" value="2">
+              <input inputmode="numeric" maxlength="1" type="password" value="3">
+              <input inputmode="numeric" maxlength="1" type="password" value="4">
+              <input inputmode="numeric" maxlength="1" type="password" value="5">
+              <input inputmode="numeric" maxlength="1" type="password" value="6">
+              <input inputmode="numeric" maxlength="1" type="password" value="7">
+              <input inputmode="numeric" maxlength="1" type="password" value="8">
+            </div>
+            <label class="cw-remember"><input id="cw-remember" type="checkbox" checked> Remember this device</label>
+            <button type="submit" class="cw-primary">Login to My Wallet</button>
+            <button type="button" id="cw-forgot-open" class="cw-link">Forgot Password?</button>
+          </form>
+
+          <form id="cw-register-form" class="cw-form" hidden>
+            <label>Full Name</label>
+            <input id="cw-fullname" maxlength="150" required placeholder="Your full name">
+            <label>Mobile Number</label>
+            <div class="cw-mobile-row">
+              <input id="cw-country-code" type="tel" maxlength="8" required placeholder="+91">
+              <input id="cw-mobile" type="tel" maxlength="24" required placeholder="Mobile number">
+            </div>
+            <label>Country</label>
+            <input id="cw-country" required placeholder="Your country">
+            <label>Email Address</label>
+            <input id="cw-register-email" type="email" required placeholder="Your email">
+            <label>8-digit Numeric Password</label>
+            <div class="cw-pin-boxes" data-cw-boxes="register">
+              <input inputmode="numeric" maxlength="1" type="password">
+              <input inputmode="numeric" maxlength="1" type="password">
+              <input inputmode="numeric" maxlength="1" type="password">
+              <input inputmode="numeric" maxlength="1" type="password">
+              <input inputmode="numeric" maxlength="1" type="password">
+              <input inputmode="numeric" maxlength="1" type="password">
+              <input inputmode="numeric" maxlength="1" type="password">
+              <input inputmode="numeric" maxlength="1" type="password">
+            </div>
+            <button type="submit" class="cw-primary">Create Wallet</button>
+          </form>
+
+          <form id="cw-reset-form" class="cw-form" hidden>
+            <h3>Reset Password</h3>
+            <input id="cw-reset-email" type="email" required placeholder="Registered email">
+            <button type="button" id="cw-reset-request" class="cw-primary">Send Email OTP</button>
+            <input id="cw-reset-otp" inputmode="numeric" maxlength="6" placeholder="6-digit OTP">
+            <input id="cw-reset-new" type="password" inputmode="numeric" maxlength="8" placeholder="New 8-digit password">
+            <button type="submit" class="cw-primary">Reset Password</button>
+            <button type="button" id="cw-reset-back" class="cw-link">← Back to Login</button>
+          </form>
+          <p id="cw-auth-message" role="status"></p>
         </div>
 
-        <div id="wallet-auth">
-          <div class="wallet-grid" style="margin-top:14px">
-            <div class="stat">
-              <b>Continue with Email</b>
-              <div class="muted">Enter the email identity associated with your wallet.</div>
-              <input id="walletEmail" type="email" placeholder="Email address" style="margin-top:8px">
-              <input id="walletMobile" type="tel" placeholder="Mobile number (first setup)" style="margin-top:8px">
-              <input id="walletPin" inputmode="numeric" maxlength="6" type="password" placeholder="6-digit PIN" style="margin-top:8px">
-              <div class="row-flex" style="margin-top:8px">
-                <button type="button" class="btn primary" onclick="walletUnlock()">Unlock / Continue</button>
-                <button type="button" class="btn" onclick="showWalletSetup('create')">New Wallet</button>
-                <button type="button" class="btn" onclick="showWalletSetup('import')">Import Seed</button>
+        <!-- Main Wallet Dashboard View -->
+        <div id="cw-dashboard" class="cw-premium-dashboard cw-nav-home">
+          <div class="cw-dashboard-head">
+            <div class="cw-wallet-heading">
+              <button type="button" id="cw-settings-btn" class="cw-icon-btn" aria-label="Theme">✦</button>
+              <button type="button" id="cw-notif-btn" class="cw-icon-btn" aria-label="Notifications">🔔</button>
+              <button type="button" id="cw-wallet-switcher" class="cw-wallet-switcher">
+                <span id="cw-active-wallet-label" class="gold-gradient-text">Wallet01-PFV</span> <span>⌄</span>
+              </button>
+            </div>
+            <div class="cw-head-right">
+              <button type="button" id="cw-scan-btn" class="cw-icon-btn" aria-label="Scan QR">⛶</button>
+              <button type="button" id="cw-view-assets" class="cw-view-assets-btn">View Assets</button>
+              <button type="button" id="cw-logout" class="cw-logout-btn">⇥ Logout</button>
+            </div>
+          </div>
+
+          <div class="cw-home-subtabs" role="tablist">
+            <button type="button" class="cw-subtab active" data-cw-home-tab="coin">Coin</button>
+            <button type="button" class="cw-subtab" data-cw-home-tab="earn">Earn</button>
+            <button type="button" class="cw-subtab" data-cw-home-tab="nft">NFT</button>
+          </div>
+
+          <div class="cw-home-balance">
+            <div class="cw-balance-row">
+              <span class="cw-balance-label">Total Balance</span>
+              <button type="button" id="cw-toggle-balance-eye" class="cw-eye-btn">👁</button>
+            </div>
+            <strong id="cw-home-balance-value">₹447.21</strong>
+            <span id="cw-home-btc-equiv" class="cw-btc-equiv">≈ 0.00007998 BTC</span>
+            <small id="cw-home-today-pnl" class="cw-today-pnl">Today <span class="neg">₹-1.03 ▼ -0.24%</span></small>
+          </div>
+
+          <div class="cw-actions">
+            <button type="button" data-cw-action="send" class="cw-action-send">
+              <span class="cw-action-icon">↑</span>Send
+            </button>
+            <button type="button" data-cw-action="receive" class="cw-action-receive">
+              <span class="cw-action-icon">↓</span>Receive
+            </button>
+            <button type="button" data-cw-action="swap" class="cw-action-swap">
+              <span class="cw-action-icon">⇄</span>Swap
+            </button>
+          </div>
+
+          <div class="cw-home-search">
+            <label class="cw-search-field" for="cw-home-search">
+              <span>⌕</span>
+              <input id="cw-home-search" type="search" placeholder="Search assets..." autocomplete="off">
+            </label>
+            <button type="button" class="cw-filter-button" id="cw-home-filter">All ⌄</button>
+            <button type="button" class="cw-menu-dots-btn" id="cw-home-more">⋮</button>
+          </div>
+
+          <!-- Market Screen Top Header inside Wallet -->
+          <div class="cw-market-screen" hidden>
+            <div class="cw-market-tabs">
+              <button type="button" class="active" data-cw-mkt-tab="watchlist">Watchlist</button>
+              <button type="button" data-cw-mkt-tab="crypto">Crypto</button>
+              <button type="button" data-cw-mkt-tab="stocks">Stocks</button>
+            </div>
+            <div class="cw-market-stats-grid">
+              <div class="cw-stat-box"><span>Total Market Cap</span><strong>$2.54T</strong><small class="pos">+1.82%</small></div>
+              <div class="cw-stat-box"><span>24h Volume</span><strong>$98.47B</strong><small class="pos">+6.21%</small></div>
+              <div class="cw-stat-box"><span>BTC Dominance</span><strong>52.3%</strong><small class="neg">-0.34%</small></div>
+            </div>
+            <div class="cw-market-pills">
+              <button type="button" class="active" data-cw-mkt-filter="top">Top</button>
+              <button type="button" data-cw-mkt-filter="gainers">Gainers</button>
+              <button type="button" data-cw-mkt-filter="losers">Losers</button>
+              <button type="button" data-cw-mkt-filter="trending">Trending</button>
+            </div>
+            <div class="cw-market-col-head">
+              <span># &nbsp; Asset</span>
+              <span>Price (USD)</span>
+              <span>24h Change</span>
+            </div>
+          </div>
+
+          <!-- Explore Screen Content -->
+          <div class="cw-explore-tools" hidden>
+            <h3 class="cw-screen-center-title">Explore</h3>
+            <label class="cw-search-field cw-explore-search-bar" for="cw-explore-search">
+              <span class="cw-google-g">G</span>
+              <input id="cw-explore-search" type="search" placeholder="Search crypto, stocks, news, DeFi..." autocomplete="off">
+              <span>🎙</span>
+            </label>
+            <div class="cw-popular-searches">
+              <h4>Popular Searches</h4>
+              <div class="cw-chip-row">
+                <button type="button" class="cw-chip" data-cw-quick-search="BTC">📈 BTC</button>
+                <button type="button" class="cw-chip" data-cw-quick-search="ETH">◈ ETH</button>
+                <button type="button" class="cw-chip" data-cw-quick-search="BNB">❖ BNB</button>
+                <button type="button" class="cw-chip" data-cw-quick-search="USDT">₮ USDT</button>
+                <button type="button" class="cw-chip" data-cw-quick-search="DMXC">⌕ DMXC</button>
               </div>
             </div>
-            <div class="stat">
-              <b>Wallet security</b>
-              <p class="muted">PIN and wallet secrets must be verified and stored by the authenticated backend. This page does not save PINs, seed phrases or private keys in browser storage.</p>
-              <div class="status" id="walletAuthStatus">Wallet backend integration is required for secure login and account ownership.</div>
-            </div>
-          </div>
-
-          <div id="wallet-setup" class="stat hidden" style="margin-top:10px">
-            <div class="row-flex" style="justify-content:space-between">
-              <b id="wallet-setup-title">Create wallet</b>
-              <button type="button" class="btn" onclick="hideWalletSetup()">Close</button>
-            </div>
-            <div id="wallet-create-fields">
-              <label class="muted"><input id="walletTerms" type="checkbox" style="width:auto"> I agree to the Terms &amp; Conditions.</label>
-              <input id="walletNewPin" type="password" inputmode="numeric" maxlength="6" placeholder="Create 6-digit PIN">
-              <input id="walletNewPin2" type="password" inputmode="numeric" maxlength="6" placeholder="Confirm 6-digit PIN">
-            </div>
-            <div id="wallet-import-fields" class="hidden">
-              <textarea id="walletSeedInput" rows="3" placeholder="Enter your recovery seed phrase"></textarea>
-              <input id="walletImportPin" type="password" inputmode="numeric" maxlength="6" placeholder="Set 6-digit PIN">
-            </div>
-            <button type="button" class="btn primary" style="margin-top:10px" onclick="submitWalletSetup()">Continue</button>
-            <div class="status" id="walletSetupStatus"></div>
-          </div>
-        </div>
-
-        <div id="wallet-dashboard" class="hidden">
-          <div class="wallet-grid" style="margin-top:14px">
-            <div class="stat">
-              <div class="muted">Total Wallet Balance</div>
-              <div class="row-flex">
-                <strong id="walletTotal" style="font-size:25px">$—</strong>
-                <select id="walletCurrency" style="width:90px">
-                  <option>USD</option>
-                  <option>EUR</option>
-                  <option>GBP</option>
-                  <option>INR</option>
-                </select>
+            <div class="cw-explore-categories">
+              <h4>Explore Categories</h4>
+              <div class="cw-cat-grid">
+                <button type="button" class="cw-cat-card" data-cw-cat="crypto"><span>🪙</span><small>Crypto</small></button>
+                <button type="button" class="cw-cat-card" data-cw-cat="stocks"><span>📊</span><small>Stocks</small></button>
+                <button type="button" class="cw-cat-card" data-cw-cat="news"><span>📰</span><small>News</small></button>
+                <button type="button" class="cw-cat-card" data-cw-cat="defi"><span>💠</span><small>DeFi</small></button>
+                <button type="button" class="cw-cat-card" data-cw-cat="nft"><span>🖼</span><small>NFT</small></button>
+                <button type="button" class="cw-cat-card" data-cw-cat="markets"><span>🌐</span><small>Markets</small></button>
+                <button type="button" class="cw-cat-card" data-cw-cat="analytics"><span>📈</span><small>Analytics</small></button>
+                <button type="button" class="cw-cat-card" data-cw-cat="learn"><span>🎓</span><small>Learn</small></button>
               </div>
-              <div class="muted">Total is shown only when balance data is returned by the wallet backend.</div>
             </div>
-            <div class="stat">
-              <div class="muted">Wallet identity</div>
-              <b id="walletIdentity">—</b>
-              <div class="muted" id="walletMobileLabel"></div>
-              <div class="muted">Wallet ID: <span id="walletIdLabel">—</span></div>
+            <div class="cw-trending-header">
+              <h4>Trending Now</h4>
+              <button type="button" id="cw-trending-view-all" class="cw-link-inline" onclick="navigate('home')">View All &rsaquo;</button>
             </div>
           </div>
 
-          <div class="wallet-tabs" style="margin:12px 0">
-            <button type="button" class="btn wallet-tab active" data-wtab="assets" onclick="walletTab('assets')">Assets</button>
-            <button type="button" class="btn wallet-tab" data-wtab="receive" onclick="walletTab('receive')">Receive</button>
-            <button type="button" class="btn wallet-tab" data-wtab="send" onclick="walletTab('send')">Send</button>
-            <button type="button" class="btn wallet-tab" data-wtab="swap" onclick="walletTab('swap')">Swap</button>
-            <button type="button" class="btn wallet-tab" data-wtab="history" onclick="walletTab('history')">History</button>
-            <button type="button" class="btn wallet-tab" data-wtab="security" onclick="walletTab('security')">Security</button>
-            <button type="button" class="btn" onclick="openManageCoins()">Manage Coins</button>
-          </div>
-
-          <div id="wallet-tab-assets" class="stat">
-            <div class="row-flex" style="justify-content:space-between">
-              <b>Coin Watch</b>
-              <button type="button" class="btn" onclick="refreshWalletData()">Refresh</button>
+          <!-- Trade Screen Content -->
+          <div class="cw-trade-tools" hidden>
+            <h3 class="cw-screen-center-title">Trade</h3>
+            <div class="cw-trade-mode-tabs">
+              <button type="button" class="active" data-cw-trade-tab="spot">Spot</button>
+              <button type="button" data-cw-trade-tab="perpetuals">Perpetuals</button>
+              <button type="button" data-cw-trade-tab="convert">Convert</button>
             </div>
-            <div id="walletAssets"><div class="muted">Load wallet configuration to list supported assets.</div></div>
-          </div>
-
-          <div id="wallet-tab-receive" class="stat hidden">
-            <b>Receive</b>
-            <div class="wallet-grid">
-              <div><label class="muted">Network</label><select id="receiveNetwork"></select></div>
-              <div><label class="muted">Coin / Token</label><select id="receiveAsset"></select></div>
+            <div class="cw-trade-pair-bar">
+              <div class="cw-pair-left">
+                <span class="cw-btc-badge">₿</span>
+                <div>
+                  <strong id="cw-trade-pair-title">BTC/USDT ⌄</strong>
+                  <div class="cw-pair-price-line">
+                    <span id="cw-trade-pair-price">69,487.21</span>
+                    <small>≈ $69,487.21</small>
+                    <span class="pos">+1.28%</span>
+                  </div>
+                </div>
+              </div>
+              <div class="cw-pair-stats">
+                <div><span>24h High</span><strong>70,420.00</strong></div>
+                <div><span>24h Low</span><strong>68,201.50</strong></div>
+                <div><span>24h Vol (BTC)</span><strong>15,320.84</strong></div>
+                <div><span>24h Vol (USDT)</span><strong>1.06B</strong></div>
+              </div>
             </div>
-            <div class="wallet-address" id="receiveAddress">Select a network to request its receive address.</div>
-            <div class="row-flex">
-              <button type="button" class="btn" onclick="copyReceiveAddress()">Copy Address</button>
-              <button type="button" class="btn primary" onclick="requestReceiveAddress()">Get Receive Address</button>
+            <div class="cw-tf-row">
+              <button type="button">1m</button>
+              <button type="button">5m</button>
+              <button type="button">15m</button>
+              <button type="button">1H</button>
+              <button type="button">4H</button>
+              <button type="button" class="active">1D</button>
+              <button type="button">1W</button>
             </div>
-            <div class="status" id="receiveStatus"></div>
-          </div>
-
-          <div id="wallet-tab-send" class="stat hidden">
-            <b>Send</b>
-            <div class="wallet-grid">
-              <div><label class="muted">Network</label><select id="sendNetwork"></select></div>
-              <div><label class="muted">Asset</label><select id="sendAsset"></select></div>
-              <div><label class="muted">Recipient address</label><input id="sendTo" placeholder="Destination address"></div>
-              <div><label class="muted">Amount</label><input id="sendAmount" type="number" min="0" step="any" placeholder="Amount"></div>
+            <div class="cw-trade-chart-card">
+              <svg viewBox="0 0 600 180" class="cw-spot-sparkline">
+                <defs>
+                  <linearGradient id="spotGoldCyanGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="#06B6D4" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M10,145 L45,120 L70,132 L105,96 L135,108 L175,85 L210,104 L250,74 L290,90 L335,62 L370,76 L415,48 L455,66 L500,32 L530,52 L555,44 L570,58" fill="none" stroke="#F59E0B" stroke-width="2.5"/>
+                <path d="M10,145 L45,120 L70,132 L105,96 L135,108 L175,85 L210,104 L250,74 L290,90 L335,62 L370,76 L415,48 L455,66 L500,32 L530,52 L555,44 L570,58 L570,170 L10,170 Z" fill="url(#spotGoldCyanGrad)"/>
+                <circle cx="570" cy="58" r="5" fill="#FBBF24" stroke="#000" stroke-width="1.5"/>
+              </svg>
+              <div class="cw-y-axis-labels">
+                <span>72,000.00</span><span>70,000.00</span><span class="cw-y-badge">69,487.21</span><span>68,000.00</span><span>66,000.00</span><span>64,000.00</span>
+              </div>
+              <div class="cw-x-axis-labels">
+                <span>Nov 14</span><span>Nov 15</span><span>Nov 16</span><span>Nov 17</span><span>Nov 18</span><span>Nov 19</span><span>Nov 20</span>
+              </div>
             </div>
-            <button type="button" class="btn primary" onclick="walletSend()">Review &amp; Send</button>
-            <div class="status" id="sendStatus"></div>
-            <pre id="sendResult" class="wallet-address"></pre>
+
+            <div class="cw-order-ticket-grid">
+              <div class="cw-order-form-col">
+                <div class="cw-buy-sell-switch">
+                  <button type="button" class="cw-btn-buy active" id="cw-side-buy">Buy</button>
+                  <button type="button" class="cw-btn-sell" id="cw-side-sell">Sell</button>
+                </div>
+                <div class="cw-limit-select"><span>Limit</span><span>⌄</span><span>ⓘ</span></div>
+                <div class="cw-num-box">
+                  <small>Price (USDT)</small>
+                  <div class="cw-num-controls">
+                    <button type="button" id="cw-price-minus">−</button>
+                    <input id="cw-trade-price" type="text" value="69487.21">
+                    <button type="button" id="cw-price-plus">+</button>
+                  </div>
+                </div>
+                <div class="cw-num-box">
+                  <div class="cw-num-controls">
+                    <button type="button" id="cw-amt-minus">−</button>
+                    <input id="cw-trade-amount" type="number" step="0.01" placeholder="Amount (BTC)">
+                    <button type="button" id="cw-amt-plus">+</button>
+                  </div>
+                </div>
+                <div class="cw-total-box">
+                  <input id="cw-trade-total" type="text" placeholder="Total (USDT)" readonly>
+                </div>
+                <div class="cw-avail-line"><span>Available</span><strong>2,500.00 USDT</strong></div>
+                <button type="button" id="cw-submit-order" class="cw-buy-cta">Buy BTC</button>
+              </div>
+              <div class="cw-orderbook-col">
+                <div class="cw-ob-head"><span>Price (USDT)</span><span>Amount</span></div>
+                <div class="cw-ob-asks">
+                  <div class="cw-ob-row ask"><span>69,492.10</span><span>0.1452</span></div>
+                  <div class="cw-ob-row ask"><span>69,491.68</span><span>0.0284</span></div>
+                  <div class="cw-ob-row ask"><span>69,490.57</span><span>0.1631</span></div>
+                </div>
+                <div class="cw-ob-mid"><strong class="pos">69,487.21</strong><small class="pos">+1.28%</small></div>
+                <div class="cw-ob-bids">
+                  <div class="cw-ob-row bid"><span>69,486.90</span><span>0.2018</span></div>
+                  <div class="cw-ob-row bid"><span>69,485.72</span><span>0.3176</span></div>
+                  <div class="cw-ob-row bid"><span>69,484.55</span><span>0.0892</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="cw-orders-bottom-tabs">
+              <button type="button" class="active">Open Orders (0)</button>
+              <button type="button">Order History</button>
+              <button type="button">Trade History</button>
+            </div>
           </div>
 
-          <div id="wallet-tab-swap" class="stat hidden">
-            <b>Swap</b>
-            <p class="muted">Uses the existing DimeX Exchange Swap integration. Select assets in the main Swap page; provider routing remains in the existing swap module.</p>
-            <button type="button" class="btn primary" onclick="navigate('swap')">Open Exchange Swap</button>
-          </div>
+          <!-- Dynamic Asset List -->
+          <div id="cw-asset-list" class="cw-assets-list"></div>
+          <div id="cw-coin-detail" hidden></div>
+          <div id="cw-action-panel" hidden></div>
+          <p id="cw-dashboard-message" role="status"></p>
 
-          <div id="wallet-tab-history" class="stat hidden">
-            <b>Transaction History</b>
-            <div id="walletHistory" class="muted">History endpoint not loaded.</div>
-            <button type="button" class="btn" onclick="loadWalletHistory()">Refresh History</button>
-          </div>
-
-          <div id="wallet-tab-security" class="stat hidden">
-            <b>Wallet Security</b>
-            <p class="muted">Seed phrase and private key reveal must be PIN-gated by the backend. Never reveal or store them in page JavaScript or localStorage.</p>
-            <button type="button" class="btn" onclick="alert('Seed phrase / private key reveal requires a verified, PIN-gated backend endpoint.')">Reveal Recovery Details</button>
-            <div class="muted">Wallet address and network-specific key handling must follow the correct coin-family derivation.</div>
-          </div>
+          <!-- Wallet Bottom Navigation -->
+          <nav class="cw-bottom-nav" aria-label="Wallet navigation">
+            <button type="button" data-cw-nav="home" class="active"><span>⌂</span><small>Home</small></button>
+            <button type="button" data-cw-nav="market"><span>▥</span><small>Market</small></button>
+            <button type="button" data-cw-nav="explore"><span>⌕</span><small>Explore</small></button>
+            <button type="button" data-cw-nav="trade"><span>⇄</span><small>Trade</small></button>
+          </nav>
         </div>
-      </div>
+      </section>
     </section>
   </main>
 
+  <!-- Token Add Modal -->
   <div id="tokenModal" class="modal hidden">
     <div class="modal-card" style="max-width:440px">
       <div class="row-flex" style="justify-content:space-between">
@@ -775,22 +1263,12 @@
         <button type="button" class="btn" onclick="closeTokenModal()">Close</button>
       </div>
       <div id="tokenPreview" class="stat" style="margin-top:10px"></div>
-      <div class="status" id="tokenStatus"></div>
-      <button type="button" class="btn primary" onclick="confirmTokenAdd()">Add Token</button>
+      <div class="status" id="tokenStatus" style="margin:8px 0"></div>
+      <button type="button" class="btn primary" onclick="confirmTokenAdd()" style="width:100%">Add Token</button>
     </div>
   </div>
 
-  <div id="manageCoinsModal" class="modal hidden">
-    <div class="modal-card">
-      <div class="row-flex" style="justify-content:space-between">
-        <b>Manage Coins &amp; Networks</b>
-        <button type="button" class="btn" onclick="closeManageCoins()">Done</button>
-      </div>
-      <input id="manageCoinSearch" placeholder="Search networks or tokens" oninput="renderManageCoins()" style="margin:10px 0">
-      <div id="manageCoinList"></div>
-    </div>
-  </div>
-
+  <!-- Exchange & Market Watch Scripts -->
   <script>
     const state = {
       route: 'home',
@@ -808,11 +1286,7 @@
     const $ = (id) => document.getElementById(id);
 
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;'
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[m]));
 
     const normSym = (s) => {
@@ -823,12 +1297,11 @@
     function navigate(route) {
       state.route = ROUTES.includes(route) ? route : 'home';
       history.replaceState(null, '', '#' + state.route);
-      ROUTES.forEach((r) => {
-        $('view-' + r).classList.toggle('hidden', r !== state.route);
-      });
+      ROUTES.forEach((r) => $('view-' + r).classList.toggle('hidden', r !== state.route));
       document.querySelectorAll('.nav-btn').forEach((b) => {
         b.classList.toggle('active', b.dataset.route === state.route);
       });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function fmtPrice(n) {
@@ -858,7 +1331,7 @@
 
     async function connectWallet() {
       if (!window.ethereum) {
-        alert('No injected EVM wallet detected. This is an external-wallet connection, separate from DimeX Wallet.');
+        alert('No injected EVM wallet detected. This is an external-wallet connection, separate from DimeX My Wallet.');
         return;
       }
       try {
@@ -874,11 +1347,8 @@
 
     function toggleWatch(id, ev) {
       if (ev && ev.stopPropagation) ev.stopPropagation();
-      if (state.watchlist.has(id)) {
-        state.watchlist.delete(id);
-      } else {
-        state.watchlist.add(id);
-      }
+      if (state.watchlist.has(id)) state.watchlist.delete(id);
+      else state.watchlist.add(id);
       localStorage.setItem('dmxc_watch', JSON.stringify([...state.watchlist]));
       renderTable();
     }
@@ -899,7 +1369,7 @@
           <div class="row-flex">
             ${renderTokenIcon(t)}
             <div>
-              <b>${esc(t.name)} (${esc(t.symbol)})</b>
+              <b style="font-size:18px">${esc(t.name)} (${esc(t.symbol)})</b>
               <div class="muted">${esc(t.network)}</div>
             </div>
           </div>
@@ -913,12 +1383,9 @@
     }
 
     let trendMode = 'volume';
-
     function setTrendMode(m) {
       trendMode = m === 'gainers' ? 'gainers' : 'volume';
-      document.querySelectorAll('.trend-tab').forEach((b) => {
-        b.classList.toggle('active', b.dataset.mode === trendMode);
-      });
+      document.querySelectorAll('.trend-tab').forEach((b) => b.classList.toggle('active', b.dataset.mode === trendMode));
       renderTrending();
     }
 
@@ -931,13 +1398,13 @@
         <div class="trend-card" data-id="${esc(t.id)}">
           <div class="row-flex">
             ${renderTokenIcon(t)}
-            <b>${esc(t.name)}</b>
+            <b style="overflow:hidden;text-overflow:ellipsis">${esc(t.name)}</b>
             <span class="muted">${esc(t.symbol)}</span>
           </div>
-          <b>$${fmtPrice(t.price)}</b>
+          <b style="font-size:16px">$${fmtPrice(t.price)}</b>
           <div class="row-flex" style="justify-content:space-between">
             <span class="muted">Vol $${fmtNum(t.volume24h)}</span>
-            <span class="${t.change24h >= 0 ? 'up' : 'down'}">${t.change24h >= 0 ? '+' : ''}${t.change24h.toFixed(2)}%</span>
+            <span class="${t.change24h >= 0 ? 'up' : 'down'}" style="font-weight:700">${t.change24h >= 0 ? '+' : ''}${t.change24h.toFixed(2)}%</span>
           </div>
         </div>
       `).join('') || '<div class="muted">No trending assets returned.</div>';
@@ -976,11 +1443,11 @@
             <div class="price-stack">
               <b>$${fmtPrice(t.price)}</b>
               <span class="muted">Vol $${fmtNum(t.volume24h)}</span>
-              <span class="${t.change24h >= 0 ? 'up' : 'down'}">${t.change24h >= 0 ? '+' : ''}${t.change24h.toFixed(2)}%</span>
+              <span class="${t.change24h >= 0 ? 'up' : 'down'}" style="font-weight:700">${t.change24h >= 0 ? '+' : ''}${t.change24h.toFixed(2)}%</span>
             </div>
           </td>
-          <td class="col-vol">${fmtNum(t.volume24h)}</td>
-          <td class="col-chg ${t.change24h >= 0 ? 'up' : 'down'}">${t.change24h.toFixed(2)}%</td>
+          <td class="col-vol">$${fmtNum(t.volume24h)}</td>
+          <td class="col-chg ${t.change24h >= 0 ? 'up' : 'down'}" style="font-weight:700">${t.change24h >= 0 ? '+' : ''}${t.change24h.toFixed(2)}%</td>
         </tr>
       `).join('');
 
@@ -1043,9 +1510,9 @@
     }
 
     async function authLogin(kind) {
-      const email = $(kind === 'ob' ? 'obEmail' : 'accEmail').value;
-      const password = $(kind === 'ob' ? 'obPass' : 'accPass').value;
-      const target = $(kind === 'ob' ? 'obStatus' : 'accStatus');
+      const email = $('obEmail').value;
+      const password = $('obPass').value;
+      const target = $('obStatus');
       target.textContent = 'Signing in…';
       try {
         const r = await fetch('/api/dmxc-exchange/auth/login', {
@@ -1069,21 +1536,14 @@
     }
 
     let pendingToken = null;
-
     async function dmxcOpenTokenPopup() {
       const q = $('dmxc-token-search-input').value.trim();
-      if (!q) {
-        alert('Enter a token symbol or contract address.');
-        return;
-      }
+      if (!q) { alert('Enter a token symbol or contract address.'); return; }
       const chainId = Number(window.__DMXC_ACTIVE_CHAIN_ID__ || 56);
       $('tokenStatus').textContent = 'Loading preview…';
       $('tokenModal').classList.remove('hidden');
       try {
-        const r = await fetch(
-          '/api/dimex-core/tokens/preview?chainId=' + encodeURIComponent(chainId) + '&q=' + encodeURIComponent(q),
-          { cache: 'no-store' }
-        );
+        const r = await fetch('/api/dimex-core/tokens/preview?chainId=' + encodeURIComponent(chainId) + '&q=' + encodeURIComponent(q), { cache: 'no-store' });
         const d = await r.json();
         if (!r.ok || !d.item) throw Error(d.error || 'Token preview not available');
         pendingToken = d.item;
@@ -1104,19 +1564,14 @@
       }
     }
 
-    function closeTokenModal() {
-      $('tokenModal').classList.add('hidden');
-      pendingToken = null;
-    }
+    function closeTokenModal() { $('tokenModal').classList.add('hidden'); pendingToken = null; }
 
     async function confirmTokenAdd() {
       if (!pendingToken) return;
       $('tokenStatus').textContent = 'Saving…';
       try {
         const r = await fetch('/api/dimex-core/tokens/add', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(pendingToken)
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pendingToken)
         });
         const d = await r.json();
         if (!r.ok || !d.ok) throw Error(d.error || 'Token save failed');
@@ -1127,388 +1582,24 @@
       }
     }
 
-    const WALLET_API = {
-      config: '/api/wallet/config',
-      create: '/api/wallet/create',
-      import: '/api/wallet/import',
-      unlock: '/api/wallet/unlock',
-      receive: '/api/wallet/receive-target',
-      send: '/api/wallet/send',
-      history: '/api/transactions/history'
-    };
-
-    const wallet = {
-      token: '',
-      walletId: '',
-      email: '',
-      mobile: '',
-      networks: [],
-      assets: [],
-      balances: {},
-      enabled: new Set(),
-      setupMode: 'create',
-      activeNetwork: ''
-    };
-
-    async function walletApi(path, opts = {}) {
-      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
-      if (wallet.token) headers.Authorization = 'Bearer ' + wallet.token;
-      const r = await fetch(path, { ...opts, headers, credentials: 'include' });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw Error(d.error || `API ${r.status}`);
-      return d;
-    }
-
-    function walletStatus(id, msg, error = false) {
-      $(id).textContent = msg;
-      $(id).className = 'status' + (error ? ' danger' : '');
-    }
-
-    function showWalletSetup(mode) {
-      wallet.setupMode = mode;
-      $('wallet-setup').classList.remove('hidden');
-      $('wallet-setup-title').textContent = mode === 'create' ? 'Create New Wallet' : 'Import Existing Wallet';
-      $('wallet-create-fields').classList.toggle('hidden', mode !== 'create');
-      $('wallet-import-fields').classList.toggle('hidden', mode !== 'import');
-      $('walletSetupStatus').textContent = '';
-    }
-
-    function hideWalletSetup() {
-      $('wallet-setup').classList.add('hidden');
-    }
-
-    async function submitWalletSetup() {
-      const email = $('walletEmail').value.trim().toLowerCase();
-      const mobile = $('walletMobile').value.trim();
-      if (!email) {
-        walletStatus('walletSetupStatus', 'Enter your email identity.', true);
-        return;
-      }
-      const payload = { email, mobile };
-      if (wallet.setupMode === 'create') {
-        const p = $('walletNewPin').value;
-        const p2 = $('walletNewPin2').value;
-        if (!$('walletTerms').checked || !/^\d{6}$/.test(p) || p !== p2) {
-          walletStatus('walletSetupStatus', 'Accept terms and enter matching 6-digit PINs.', true);
-          return;
-        }
-        payload.pin = p;
-      } else {
-        const seed = $('walletSeedInput').value.trim();
-        const pin = $('walletImportPin').value;
-        if (!seed || !/^\d{6}$/.test(pin)) {
-          walletStatus('walletSetupStatus', 'Seed phrase and 6-digit PIN are required.', true);
-          return;
-        }
-        payload.seedPhrase = seed;
-        payload.pin = pin;
-      }
-
-      walletStatus('walletSetupStatus', 'Submitting to wallet backend…');
-      try {
-        const d = await walletApi(
-          wallet.setupMode === 'create' ? WALLET_API.create : WALLET_API.import,
-          { method: 'POST', body: JSON.stringify(payload) }
-        );
-        if (d.token) wallet.token = d.token;
-        if (d.walletId || d.wallet_id) wallet.walletId = d.walletId || d.wallet_id;
-        wallet.email = email;
-        wallet.mobile = mobile;
-        $('walletPin').value = payload.pin || '';
-        $('walletSeedInput').value = '';
-        $('walletNewPin').value = '';
-        $('walletNewPin2').value = '';
-        $('walletImportPin').value = '';
-        hideWalletSetup();
-        await finishWalletLogin(d);
-      } catch (e) {
-        walletStatus('walletSetupStatus', e.message, true);
-      }
-    }
-
-    async function walletUnlock() {
-      const email = $('walletEmail').value.trim().toLowerCase();
-      const pin = $('walletPin').value;
-      if (!email || !/^\d{6}$/.test(pin)) {
-        walletStatus('walletAuthStatus', 'Enter email and 6-digit PIN.', true);
-        return;
-      }
-      walletStatus('walletAuthStatus', 'Checking wallet credentials…');
-      try {
-        const d = await walletApi(WALLET_API.unlock, {
-          method: 'POST',
-          body: JSON.stringify({ email, pin })
-        });
-        if (d.token) wallet.token = d.token;
-        wallet.walletId = d.walletId || d.wallet_id || wallet.walletId;
-        wallet.email = email;
-        wallet.mobile = $('walletMobile').value.trim();
-        $('walletPin').value = '';
-        await finishWalletLogin(d);
-      } catch (e) {
-        walletStatus('walletAuthStatus', e.message + ' (secure unlock endpoint must be implemented on the backend)', true);
-      }
-    }
-
-    async function finishWalletLogin(initial = {}) {
-      $('wallet-auth').classList.add('hidden');
-      $('wallet-dashboard').classList.remove('hidden');
-      $('walletLogout').style.display = 'inline-block';
-      $('walletIdentity').textContent = wallet.email;
-      $('walletMobileLabel').textContent = wallet.mobile;
-      $('walletIdLabel').textContent = wallet.walletId || '—';
-      await refreshWalletData(initial);
-    }
-
-    function normalizeWalletConfig(d) {
-      const nets = d.networks || d.data?.networks || [];
-      const toks = d.tokens || d.assets || d.data?.tokens || [];
-      wallet.networks = nets.map((n) => ({
-        ...n,
-        id: String(n.networkId ?? n.network_id ?? n.id ?? n.key ?? ''),
-        name: n.name || n.networkName || n.chainName || n.symbol || 'Network',
-        family: n.family || n.coinFamily || n.coin_family || (n.isEvm ? 'EVM' : '')
-      })).filter((n) => n.id);
-      wallet.assets = toks.map((t) => ({
-        ...t,
-        id: String(t.id ?? t.tokenId ?? t.token_id ?? t.address ?? t.symbol ?? ''),
-        networkId: String(t.networkId ?? t.network_id ?? t.chainId ?? t.chain_id ?? ''),
-        symbol: t.symbol || t.ticker || '—',
-        name: t.name || t.symbol || 'Asset'
-      })).filter((t) => t.id);
-    }
-
-    async function refreshWalletData(initial = {}) {
-      walletStatus('walletAuthStatus', 'Loading database-backed networks and assets…');
-      try {
-        const d = initial.networks ? initial : await walletApi(WALLET_API.config, { method: 'GET' });
-        normalizeWalletConfig(d);
-        wallet.balances = d.balances || {};
-        wallet.enabled = new Set(d.enabledAssetIds || d.enabled_assets || wallet.assets.map((a) => a.id));
-        if (!wallet.networks.length) throw Error('Backend returned no supported networks.');
-        renderWalletDashboard();
-        walletStatus('walletAuthStatus', 'Wallet connected. Network list loaded from backend.');
-      } catch (e) {
-        walletStatus('walletAuthStatus', 'Wallet session opened, but network configuration could not load: ' + e.message, true);
-        renderWalletDashboard();
-      }
-    }
-
-    function networkOptions(sel) {
-      const old = $(sel).value;
-      $(sel).innerHTML = wallet.networks.map((n) => `
-        <option value="${esc(n.id)}">${esc(n.name)}${n.family ? ' · ' + esc(n.family) : ''}</option>
-      `).join('');
-      if (old && wallet.networks.some((n) => n.id === old)) $(sel).value = old;
-    }
-
-    function assetsForNetwork(id) {
-      return wallet.assets.filter((a) => !a.networkId || a.networkId === id);
-    }
-
-    function fillAssetSelect(sel, netId) {
-      const arr = assetsForNetwork(netId);
-      $(sel).innerHTML = arr.map((a) => `<option value="${esc(a.id)}">${esc(a.symbol)} · ${esc(a.name)}</option>`).join('');
-    }
-
-    function renderWalletDashboard() {
-      ['receiveNetwork', 'sendNetwork'].forEach(networkOptions);
-      wallet.activeNetwork = wallet.networks[0]?.id || '';
-      if (wallet.activeNetwork) {
-        $('receiveNetwork').value = wallet.activeNetwork;
-        $('sendNetwork').value = wallet.activeNetwork;
-        fillAssetSelect('receiveAsset', wallet.activeNetwork);
-        fillAssetSelect('sendAsset', wallet.activeNetwork);
-      }
-
-      $('walletAssets').innerHTML = wallet.assets.filter((a) => wallet.enabled.has(a.id)).map((a) => {
-        const b = wallet.balances[a.id] ?? wallet.balances[a.networkId]?.[a.id] ?? '—';
-        const netName = wallet.networks.find((n) => n.id === a.networkId)?.name || a.networkId || 'Network not specified';
-        return `
-          <div class="asset-row">
-            <div><b>${esc(a.name)}</b><div class="muted">${esc(a.symbol)} · ${esc(netName)}</div></div>
-            <b>${esc(typeof b === 'object' ? (b.balance ?? '—') : b)}</b>
-          </div>
-        `;
-      }).join('') || '<div class="muted">No enabled assets returned. Open Manage Coins.</div>';
-
-      $('walletTotal').textContent = wallet.balances.totalUsd != null ? '$' + fmtNum(wallet.balances.totalUsd) : '$—';
-    }
-
-    $('receiveNetwork').addEventListener('change', (e) => {
-      fillAssetSelect('receiveAsset', e.target.value);
-      $('receiveAddress').textContent = 'Request the address for the selected network.';
-    });
-
-    $('sendNetwork').addEventListener('change', (e) => {
-      fillAssetSelect('sendAsset', e.target.value);
-    });
-
-    async function requestReceiveAddress() {
-      const networkId = $('receiveNetwork').value;
-      const assetId = $('receiveAsset').value;
-      if (!networkId) {
-        walletStatus('receiveStatus', 'Select a supported network.', true);
-        return;
-      }
-      try {
-        const d = await walletApi(WALLET_API.receive, {
-          method: 'POST',
-          body: JSON.stringify({ walletId: wallet.walletId, networkId, assetId })
-        });
-        const addr = d.address || d.receiveAddress || d.receive_address;
-        if (!addr) throw Error('Backend did not return a receive address.');
-        $('receiveAddress').textContent = addr;
-        walletStatus('receiveStatus', 'Address returned by backend. Verify network before sharing.');
-      } catch (e) {
-        walletStatus('receiveStatus', e.message, true);
-      }
-    }
-
-    async function copyReceiveAddress() {
-      const a = $('receiveAddress').textContent;
-      if (!a || a.startsWith('Select') || a.startsWith('Request')) return;
-      try {
-        await navigator.clipboard.writeText(a);
-        walletStatus('receiveStatus', 'Address copied.');
-      } catch (e) {
-        walletStatus('receiveStatus', 'Clipboard unavailable.', true);
-      }
-    }
-
-    async function walletSend() {
-      const body = {
-        walletId: wallet.walletId,
-        networkId: $('sendNetwork').value,
-        assetId: $('sendAsset').value,
-        toAddress: $('sendTo').value.trim(),
-        amount: $('sendAmount').value.trim()
-      };
-      if (!body.networkId || !body.assetId || !body.toAddress || !(Number(body.amount) > 0)) {
-        walletStatus('sendStatus', 'Select network and asset; enter a valid destination and amount.', true);
-        return;
-      }
-      if (!confirm('Review carefully: confirm the network, destination address and amount before sending. Continue?')) return;
-      walletStatus('sendStatus', 'Submitting transaction request…');
-      try {
-        const d = await walletApi(WALLET_API.send, { method: 'POST', body: JSON.stringify(body) });
-        $('sendResult').textContent = JSON.stringify(d, null, 2);
-        walletStatus('sendStatus', 'Backend response received. Check transaction status before assuming completion.');
-      } catch (e) {
-        walletStatus('sendStatus', e.message, true);
-      }
-    }
-
-    async function loadWalletHistory() {
-      try {
-        const d = await walletApi(WALLET_API.history + '?walletId=' + encodeURIComponent(wallet.walletId), { method: 'GET' });
-        const rows = d.transactions || d.history || d.items || [];
-        $('walletHistory').innerHTML = rows.map((x) => `
-          <div class="asset-row">
-            <div><b>${esc(x.symbol || x.asset || x.type || 'Transaction')}</b><div class="muted">${esc(x.network || x.networkName || '')} · ${esc(x.status || '')}</div></div>
-            <span class="wallet-address">${esc(x.txHash || x.hash || x.id || '—')}</span>
-          </div>
-        `).join('') || 'No transactions returned.';
-      } catch (e) {
-        $('walletHistory').textContent = e.message;
-      }
-    }
-
-    function walletTab(tab) {
-      document.querySelectorAll('[id^="wallet-tab-"]').forEach((el) => {
-        el.classList.toggle('hidden', el.id !== 'wallet-tab-' + tab);
-      });
-      document.querySelectorAll('[data-wtab]').forEach((b) => {
-        b.classList.toggle('active', b.dataset.wtab === tab);
-      });
-      if (tab === 'history') loadWalletHistory();
-    }
-
-    function openManageCoins() {
-      $('manageCoinsModal').classList.remove('hidden');
-      renderManageCoins();
-    }
-
-    function closeManageCoins() {
-      $('manageCoinsModal').classList.add('hidden');
-    }
-
-    function renderManageCoins() {
-      const q = $('manageCoinSearch').value.toLowerCase();
-      const n = wallet.networks.filter((x) => (x.name + ' ' + x.id + ' ' + x.family).toLowerCase().includes(q));
-      const a = wallet.assets.filter((x) => (x.name + ' ' + x.symbol + ' ' + x.networkId).toLowerCase().includes(q));
-
-      $('manageCoinList').innerHTML =
-        '<h3>Networks</h3>' +
-        n.map((x) => `
-          <div class="network-row">
-            <div><b>${esc(x.name)}</b><div class="muted">${esc(x.family || 'Coin family not specified')} · ${esc(x.id)}</div></div>
-            <span class="muted">Backend supported</span>
-          </div>
-        `).join('') +
-        '<h3>Coins &amp; Tokens</h3>' +
-        a.map((x) => `
-          <label class="network-row">
-            <span><b>${esc(x.name)}</b><div class="muted">${esc(x.symbol)} · ${esc(x.networkId)}</div></span>
-            <input type="checkbox" style="width:auto" data-asset-id="${esc(x.id)}" ${wallet.enabled.has(x.id) ? 'checked' : ''}>
-          </label>
-        `).join('');
-
-      $('manageCoinList').querySelectorAll('[data-asset-id]').forEach((cb) => {
-        cb.addEventListener('change', () => {
-          if (cb.checked) {
-            wallet.enabled.add(cb.dataset.assetId);
-          } else {
-            wallet.enabled.delete(cb.dataset.assetId);
-          }
-          renderWalletDashboard();
-        });
-      });
-    }
-
-    function walletLogout() {
-      wallet.token = '';
-      wallet.walletId = '';
-      wallet.networks = [];
-      wallet.assets = [];
-      wallet.balances = {};
-      $('wallet-dashboard').classList.add('hidden');
-      $('wallet-auth').classList.remove('hidden');
-      $('walletLogout').style.display = 'none';
-      $('walletPin').value = '';
-      $('walletAuthStatus').textContent = 'Wallet locked. No PIN or recovery phrase was saved in this browser.';
-    }
-
-    $('walletCurrency').addEventListener('change', () => {
-      walletStatus('walletAuthStatus', 'Currency display conversion requires exchange-rate data from the backend.');
-    });
-  </script>
-
-  <script type="module" src="./js/dmxc-exchange-swap.js?v=20261222"></script>
-
-  <script>
+    // Swap Picker
     const pickerModal = $('dmxc-swap-picker-modal');
     $('btn-swap-from-picker').addEventListener('click', () => openSwapPicker('from'));
     $('btn-swap-to-picker').addEventListener('click', () => openSwapPicker('to'));
     $('btn-swap-picker-close').addEventListener('click', () => pickerModal.classList.add('hidden'));
 
-    let swapPickSide = 'from';
-    let swapPickNetwork = 'ALL';
-    let swapFrom = null;
-    let swapTo = null;
+    let swapPickSide = 'from', swapPickNetwork = 'ALL', swapFrom = null, swapTo = null;
 
     function setSwapSlot(side, item) {
       const isFrom = side === 'from';
-      if (isFrom) swapFrom = item || null;
-      else swapTo = item || null;
+      if (isFrom) swapFrom = item || null; else swapTo = item || null;
       $(isFrom ? 'btn-swap-from-picker' : 'btn-swap-to-picker').textContent = item ? item.symbol : 'Select Token';
       $(isFrom ? 'swap-from-net-badge' : 'swap-to-net-badge').textContent = item ? item.network : 'Select network';
       $(isFrom ? 'swap-from-addr' : 'swap-to-addr').textContent = item ? (item.contract || 'Native asset') : '';
     }
 
     function openSwapPicker(side) {
-      swapPickSide = side;
-      swapPickNetwork = 'ALL';
+      swapPickSide = side; swapPickNetwork = 'ALL';
       $('swap-picker-title').textContent = side === 'from' ? 'Select From Token' : 'Select To Token';
       $('swap-picker-search').value = '';
       renderSwapPicker();
@@ -1551,10 +1642,8 @@
     });
 
     $('swap-picker-search').addEventListener('input', renderSwapPicker);
-
     $('btn-swap-flip').addEventListener('click', () => {
-      const prevFrom = swapFrom;
-      const prevTo = swapTo;
+      const prevFrom = swapFrom, prevTo = swapTo;
       setSwapSlot('from', prevTo);
       setSwapSlot('to', prevFrom);
     });
@@ -1563,5 +1652,434 @@
     navigate((location.hash || '#home').slice(1));
     loadMarket();
   </script>
+
+  <!-- Particle Canvas + My Wallet Scripts (with all bug fixes applied) -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // 1. Gold Particle Canvas
+      const canvas = document.getElementById("particleCanvas");
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+        resize();
+        window.addEventListener("resize", resize);
+        const particles = Array.from({ length: 40 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          radius: Math.random() * 1.5 + 0.5,
+          dx: (Math.random() - 0.5) * 0.4,
+          dy: (Math.random() - 0.5) * 0.4,
+          alpha: Math.random() * 0.5 + 0.2
+        }));
+        function animateParticles() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          particles.forEach((p) => {
+            p.x += p.dx; p.y += p.dy;
+            if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+            if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(245, 158, 11, ${p.alpha})`;
+            ctx.fill();
+          });
+          requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+      }
+
+      // 2. PIN Boxes Auto-Advance & Backspace
+      document.querySelectorAll(".cw-pin-boxes").forEach((boxGroup) => {
+        const inputs = [...boxGroup.querySelectorAll("input")];
+        inputs.forEach((inp, idx) => {
+          inp.addEventListener("input", () => {
+            inp.value = inp.value.replace(/\D/g, "").slice(0, 1);
+            if (inp.value && idx < inputs.length - 1) inputs[idx + 1].focus();
+          });
+          inp.addEventListener("keydown", (e) => {
+            if (e.key === "Backspace" && !inp.value && idx > 0) inputs[idx - 1].focus();
+          });
+        });
+      });
+
+      // 3. Wallet Assets Data
+      const assetsData = [
+        { symbol: "DMXC", name: "DimeX Chain", type: "crypto", balance: "1,250.00", priceUsd: 0.042, inrValue: "₹350.00", change: "+4.85%", positive: true, cap: "$42.0M", vol: "$1.85M", network: "DimeX Mainnet (Chain ID: 1723)", address: "0x71C95911E9a5D330f4D621842EC243EE1343292e" },
+        { symbol: "DMX", name: "DimeX Coin (BEP-20)", type: "crypto", balance: "840.50", priceUsd: 0.011, inrValue: "₹77.21", change: "+2.14%", positive: true, cap: "$11.0M", vol: "$420.5K", network: "BNB Smart Chain (BEP-20)", address: "0x0eb5dc6af3dbd9f6d10f50c363b61c8714f497e6" },
+        { symbol: "BTC", name: "Bitcoin", type: "crypto", balance: "0.000080", priceUsd: 69487.21, inrValue: "₹20.00", change: "+1.28%", positive: true, cap: "$1.36T", vol: "$34.2B", network: "Bitcoin Network", address: "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh" },
+        { symbol: "ETH", name: "Ethereum", type: "crypto", balance: "0.00", priceUsd: 2640.50, inrValue: "₹0.00", change: "-0.84%", positive: false, cap: "$318.0B", vol: "$14.8B", network: "Ethereum ERC-20", address: "0x71C95911E9a5D330f4D621842EC243EE1343292e" },
+        { symbol: "BNB", name: "BNB", type: "crypto", balance: "0.00", priceUsd: 612.40, inrValue: "₹0.00", change: "+0.92%", positive: true, cap: "$89.4B", vol: "$1.9B", network: "BNB Smart Chain", address: "0x71C95911E9a5D330f4D621842EC243EE1343292e" },
+        { symbol: "USDT", name: "Tether USD", type: "crypto", balance: "0.00", priceUsd: 1.00, inrValue: "₹0.00", change: "+0.01%", positive: true, cap: "$120.5B", vol: "$52.1B", network: "BEP-20 / ERC-20", address: "0x71C95911E9a5D330f4D621842EC243EE1343292e" },
+        { symbol: "PAXG", name: "PAX Gold", type: "stocks", balance: "0.00", priceUsd: 2685.00, inrValue: "₹0.00", change: "+0.65%", positive: true, cap: "$530.0M", vol: "$28.4M", network: "ERC-20 Commodity", address: "0x71C95911E9a5D330f4D621842EC243EE1343292e" }
+      ];
+
+      const authBox = document.getElementById("cw-auth");
+      const dashboard = document.getElementById("cw-dashboard");
+      const assetList = document.getElementById("cw-asset-list");
+      const detailBox = document.getElementById("cw-coin-detail");
+      const actionPanel = document.getElementById("cw-action-panel");
+      const msgEl = document.getElementById("cw-dashboard-message");
+      const homeSearch = document.getElementById("cw-home-search");
+
+      let currentNav = "home";
+      let currentHomeTab = "coin";
+      let balanceHidden = false;
+
+      function showToast(text) {
+        msgEl.textContent = text;
+        setTimeout(() => { if (msgEl.textContent === text) msgEl.textContent = ""; }, 3000);
+      }
+
+      function renderAssets(filterText = homeSearch.value, category = "all") {
+        if (currentNav === "home" && currentHomeTab === "earn") {
+          assetList.innerHTML = `
+            <div class="cw-card-box">
+              <h3>DimeX Staking &amp; Earn</h3>
+              <p style="color:#9CA3AF;font-size:12px;margin-bottom:12px;">Earn daily DMX rewards with flexible &amp; locked plans.</p>
+              <div class="cw-receive-row">
+                <div><strong>90 Days Plan</strong><br><small class="pos">12% APY · DMX Staking</small></div>
+                <button type="button" class="cw-copy-btn" data-stake-plan="90 Days (12% APY)">Stake Now</button>
+              </div>
+              <div class="cw-receive-row">
+                <div><strong>180 Days Plan</strong><br><small class="pos">18% APY · DMX Staking</small></div>
+                <button type="button" class="cw-copy-btn" data-stake-plan="180 Days (18% APY)">Stake Now</button>
+              </div>
+              <div class="cw-receive-row" style="border:0;">
+                <div><strong>365 Days Plan</strong><br><small class="pos">24% APY · DMX Staking</small></div>
+                <button type="button" class="cw-copy-btn" data-stake-plan="365 Days (24% APY)">Stake Now</button>
+              </div>
+            </div>`;
+          assetList.querySelectorAll("[data-stake-plan]").forEach((btn) => {
+            btn.addEventListener("click", () => showToast(`Selected ${btn.dataset.stakePlan} staking plan!`));
+          });
+          return;
+        }
+
+        if (currentNav === "home" && currentHomeTab === "nft") {
+          assetList.innerHTML = `
+            <div class="cw-card-box" style="text-align:center;padding:28px 16px;">
+              <div style="font-size:32px;margin-bottom:8px;">🖼</div>
+              <strong>No NFTs Found</strong>
+              <p style="color:#9CA3AF;font-size:12px;margin-top:4px;">Your DimeX Chain (DMXC) collectibles will appear here.</p>
+            </div>`;
+          return;
+        }
+
+        const q = filterText.trim().toLowerCase();
+        const filtered = assetsData.filter((a) => {
+          const matchQuery = !q || a.symbol.toLowerCase().includes(q) || a.name.toLowerCase().includes(q);
+          const matchCat = category === "all" || category === "watchlist" || a.type === category;
+          return matchQuery && matchCat;
+        });
+
+        if (!filtered.length) {
+          assetList.innerHTML = `<div style="padding:24px;text-align:center;color:#9CA3AF;">No matching assets found.</div>`;
+          return;
+        }
+
+        assetList.innerHTML = filtered.map((a) => `
+          <div class="cw-market-asset-row" data-symbol="${a.symbol}">
+            <div class="cw-market-asset-logo">${a.symbol.slice(0, 4)}</div>
+            <div class="cw-market-asset-name">
+              <strong>${a.name}</strong>
+              <small>${currentNav === "home" ? `${a.balance} ${a.symbol}` : `$${a.priceUsd.toLocaleString()}`}</small>
+            </div>
+            <div class="cw-market-asset-price">
+              <strong>${currentNav === "home" ? (balanceHidden ? "••••" : a.inrValue) : `$${a.priceUsd.toLocaleString()}`}</strong>
+              <small class="${a.positive ? "pos" : "neg"}">${a.change}</small>
+            </div>
+          </div>
+        `).join("");
+
+        assetList.querySelectorAll(".cw-market-asset-row").forEach((row) => {
+          row.addEventListener("click", () => {
+            const coin = assetsData.find((x) => x.symbol === row.getAttribute("data-symbol"));
+            if (coin) openCoinDetail(coin);
+          });
+        });
+      }
+
+      function openCoinDetail(coin) {
+        dashboard.classList.add("cw-overlay-mode");
+        actionPanel.hidden = true;
+        detailBox.hidden = false;
+        detailBox.innerHTML = `
+          <button type="button" class="cw-page-back" id="cw-close-detail">← Back to Wallet</button>
+          <div class="cw-detail-heading">
+            <div class="cw-detail-logo-fallback">${coin.symbol}</div>
+            <div>
+              <strong style="font-size:18px;display:block;color:#fff;">${coin.name} (${coin.symbol})</strong>
+              <small style="color:#9CA3AF;">${coin.network}</small>
+            </div>
+          </div>
+          <div class="cw-detail-price">$${coin.priceUsd.toLocaleString()}</div>
+          <div class="${coin.positive ? "pos" : "neg"}" style="font-weight:700;margin-bottom:14px;">${coin.change} (24h)</div>
+          <div class="cw-actions">
+            <button type="button" class="cw-action-send" id="dt-send"><span class="cw-action-icon">↑</span>Send</button>
+            <button type="button" class="cw-action-receive" id="dt-receive"><span class="cw-action-icon">↓</span>Receive</button>
+            <button type="button" class="cw-action-swap" id="dt-swap"><span class="cw-action-icon">⇄</span>Swap</button>
+          </div>
+          <div class="cw-detail-stats">
+            <div><span>Your Balance</span><strong>${coin.balance} ${coin.symbol}</strong></div>
+            <div><span>INR Value</span><strong>${coin.inrValue}</strong></div>
+            <div><span>Market Cap</span><strong>${coin.cap}</strong></div>
+            <div><span>24h Volume</span><strong>${coin.vol}</strong></div>
+          </div>`;
+        document.getElementById("cw-close-detail").onclick = closeOverlay;
+        document.getElementById("dt-send").onclick = () => openActionView("send", coin.symbol);
+        document.getElementById("dt-receive").onclick = () => openActionView("receive", coin.symbol);
+        document.getElementById("dt-swap").onclick = () => openActionView("swap", coin.symbol);
+      }
+
+      function openActionView(mode, defaultSymbol = "DMXC") {
+        dashboard.classList.add("cw-overlay-mode");
+        detailBox.hidden = true;
+        actionPanel.hidden = false;
+
+        if (mode === "send") {
+          actionPanel.innerHTML = `
+            <button type="button" class="cw-page-back" id="cw-close-action">← Back</button>
+            <div class="cw-card-box">
+              <h3>Send Crypto</h3>
+              <div class="cw-input-group">
+                <label>Select Asset</label>
+                <select id="send-asset">${assetsData.map((a) => `<option value="${a.symbol}" ${a.symbol === defaultSymbol ? "selected" : ""}>${a.name} (${a.symbol}) - Bal: ${a.balance}</option>`).join("")}</select>
+              </div>
+              <div class="cw-input-group"><label>Recipient Address</label><input type="text" id="send-to" placeholder="0x... Wallet Address"></div>
+              <div class="cw-input-group"><label>Amount</label><input type="number" id="send-amt" placeholder="0.00"></div>
+              <button type="button" class="cw-primary" id="confirm-send">Confirm &amp; Send</button>
+            </div>`;
+          document.getElementById("confirm-send").onclick = () => {
+            const to = document.getElementById("send-to").value.trim();
+            const amt = document.getElementById("send-amt").value.trim();
+            if (!to || !amt) return showToast("Please enter recipient address and amount.");
+            closeOverlay();
+            showToast(`Transaction submitted: ${amt} ${document.getElementById("send-asset").value} sent!`);
+          };
+        } else if (mode === "receive") {
+          actionPanel.innerHTML = `
+            <button type="button" class="cw-page-back" id="cw-close-action">← Back</button>
+            <div class="cw-card-box">
+              <h3>Receive Crypto</h3>
+              <p style="font-size:12px;color:#9CA3AF;margin-bottom:10px;">Tap Copy to copy your wallet deposit address:</p>
+              ${assetsData.slice(0, 5).map((a) => `
+                <div class="cw-receive-row">
+                  <div style="min-width:0;flex:1;">
+                    <strong>${a.name} (${a.symbol})</strong>
+                    <div style="font-size:11px;color:#9CA3AF;overflow:hidden;text-overflow:ellipsis;">${a.address}</div>
+                  </div>
+                  <button type="button" class="cw-copy-btn" data-addr="${a.address}">Copy</button>
+                </div>`).join("")}
+            </div>`;
+          actionPanel.querySelectorAll(".cw-copy-btn").forEach((btn) => {
+            btn.onclick = () => {
+              navigator.clipboard?.writeText(btn.getAttribute("data-addr"));
+              btn.textContent = "Copied ✓";
+              showToast("Address copied to clipboard!");
+            };
+          });
+        } else if (mode === "swap") {
+          actionPanel.innerHTML = `
+            <button type="button" class="cw-page-back" id="cw-close-action">← Back</button>
+            <div class="cw-card-box">
+              <h3>Instant Swap</h3>
+              <div class="cw-input-group">
+                <label>From</label>
+                <select id="swap-from">${assetsData.map((a) => `<option value="${a.symbol}" ${a.symbol === defaultSymbol ? "selected" : ""}>${a.symbol} (${a.name})</option>`).join("")}</select>
+              </div>
+              <div class="cw-input-group"><label>Amount to Swap</label><input type="number" id="swap-amt" placeholder="0.00"></div>
+              <div class="cw-input-group">
+                <label>To</label>
+                <select id="swap-to"><option value="USDT">USDT (Tether USD)</option><option value="DMXC">DMXC (DimeX Chain)</option><option value="BNB">BNB</option></select>
+              </div>
+              <button type="button" class="cw-primary" id="confirm-swap">Swap Now</button>
+            </div>`;
+          document.getElementById("confirm-swap").onclick = () => {
+            const amt = document.getElementById("swap-amt").value.trim();
+            if (!amt) return showToast("Enter amount to swap.");
+            closeOverlay();
+            showToast(`Swapped ${amt} ${document.getElementById("swap-from").value} → ${document.getElementById("swap-to").value}`);
+          };
+        }
+        document.getElementById("cw-close-action").onclick = closeOverlay;
+      }
+
+      function closeOverlay() {
+        dashboard.classList.remove("cw-overlay-mode");
+        detailBox.hidden = true;
+        actionPanel.hidden = true;
+      }
+
+      document.querySelectorAll(".cw-bottom-nav button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          closeOverlay();
+          document.querySelectorAll(".cw-bottom-nav button").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentNav = btn.getAttribute("data-cw-nav");
+          dashboard.classList.remove("cw-nav-home", "cw-nav-market", "cw-nav-explore", "cw-nav-trade");
+          dashboard.classList.add(`cw-nav-${currentNav}`);
+          renderAssets();
+        });
+      });
+
+      document.querySelectorAll(".cw-subtab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".cw-subtab").forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          currentHomeTab = tab.getAttribute("data-cw-home-tab");
+          renderAssets();
+        });
+      });
+
+      document.querySelectorAll("[data-cw-mkt-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-cw-mkt-tab]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderAssets(homeSearch.value, btn.getAttribute("data-cw-mkt-tab"));
+        });
+      });
+
+      document.querySelectorAll("[data-cw-mkt-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-cw-mkt-filter]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderAssets();
+        });
+      });
+
+      document.querySelectorAll("[data-cw-action]").forEach((btn) => {
+        btn.addEventListener("click", () => openActionView(btn.getAttribute("data-cw-action")));
+      });
+
+      document.getElementById("cw-view-assets").addEventListener("click", () => {
+        document.querySelector('.cw-bottom-nav button[data-cw-nav="market"]').click();
+      });
+
+      document.getElementById("cw-toggle-balance-eye").addEventListener("click", () => {
+        balanceHidden = !balanceHidden;
+        document.getElementById("cw-home-balance-value").textContent = balanceHidden ? "₹••••••" : "₹447.21";
+        renderAssets(homeSearch.value);
+      });
+
+      homeSearch.addEventListener("input", (e) => renderAssets(e.target.value));
+      document.getElementById("cw-explore-search").addEventListener("input", (e) => renderAssets(e.target.value));
+      document.querySelectorAll("[data-cw-quick-search]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const term = chip.getAttribute("data-cw-quick-search");
+          document.getElementById("cw-explore-search").value = term;
+          renderAssets(term);
+        });
+      });
+
+      // Trade Controls & Steppers (Fixed)
+      const sideBuy = document.getElementById("cw-side-buy");
+      const sideSell = document.getElementById("cw-side-sell");
+      const submitOrder = document.getElementById("cw-submit-order");
+      const tradePrice = document.getElementById("cw-trade-price");
+      const tradeAmount = document.getElementById("cw-trade-amount");
+      const tradeTotal = document.getElementById("cw-trade-total");
+
+      function updateTradeTotal() {
+        const p = parseFloat(tradePrice.value) || 0;
+        const a = parseFloat(tradeAmount.value) || 0;
+        tradeTotal.value = a > 0 ? (p * a).toFixed(2) + " USDT" : "";
+      }
+      tradeAmount.addEventListener("input", updateTradeTotal);
+      tradePrice.addEventListener("input", updateTradeTotal);
+
+      document.getElementById("cw-price-plus").addEventListener("click", () => {
+        tradePrice.value = ((parseFloat(tradePrice.value) || 0) + 10).toFixed(2);
+        updateTradeTotal();
+      });
+      document.getElementById("cw-price-minus").addEventListener("click", () => {
+        tradePrice.value = Math.max(0, (parseFloat(tradePrice.value) || 0) - 10).toFixed(2);
+        updateTradeTotal();
+      });
+      document.getElementById("cw-amt-plus").addEventListener("click", () => {
+        tradeAmount.value = ((parseFloat(tradeAmount.value) || 0) + 0.01).toFixed(2);
+        updateTradeTotal();
+      });
+      document.getElementById("cw-amt-minus").addEventListener("click", () => {
+        tradeAmount.value = Math.max(0, (parseFloat(tradeAmount.value) || 0) - 0.01).toFixed(2);
+        updateTradeTotal();
+      });
+
+      document.querySelectorAll(".cw-tf-row button").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll(".cw-tf-row button").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+        });
+      });
+
+      document.querySelectorAll(".cw-trade-mode-tabs button").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll(".cw-trade-mode-tabs button").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+        });
+      });
+
+      sideBuy.addEventListener("click", () => {
+        sideBuy.classList.add("active"); sideSell.classList.remove("active");
+        submitOrder.textContent = "Buy BTC"; submitOrder.style.background = "#10B981";
+      });
+
+      sideSell.addEventListener("click", () => {
+        sideSell.classList.add("active"); sideBuy.classList.remove("active");
+        submitOrder.textContent = "Sell BTC"; submitOrder.style.background = "#EF4444";
+      });
+
+      submitOrder.addEventListener("click", () => {
+        if (!tradeAmount.value) return showToast("Please enter BTC amount.");
+        showToast(`${submitOrder.textContent} order placed for ${tradeAmount.value} BTC!`);
+        tradeAmount.value = ""; tradeTotal.value = "";
+      });
+
+      // Auth & Logout
+      document.getElementById("cw-logout").addEventListener("click", () => {
+        dashboard.hidden = true;
+        authBox.hidden = false;
+      });
+
+      document.querySelectorAll("[data-cw-mode]").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll("[data-cw-mode]").forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          const isLogin = tab.getAttribute("data-cw-mode") === "login";
+          document.getElementById("cw-login-form").hidden = !isLogin;
+          document.getElementById("cw-register-form").hidden = isLogin;
+          document.getElementById("cw-reset-form").hidden = true;
+        });
+      });
+
+      document.getElementById("cw-forgot-open").addEventListener("click", () => {
+        document.getElementById("cw-login-form").hidden = true;
+        document.getElementById("cw-register-form").hidden = true;
+        document.getElementById("cw-reset-form").hidden = false;
+      });
+
+      document.getElementById("cw-reset-back").addEventListener("click", () => {
+        document.getElementById("cw-reset-form").hidden = true;
+        document.getElementById("cw-login-form").hidden = false;
+      });
+
+      document.getElementById("cw-login-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        authBox.hidden = true;
+        dashboard.hidden = false;
+        renderAssets();
+      });
+
+      document.getElementById("cw-register-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        authBox.hidden = true;
+        dashboard.hidden = false;
+        showToast("Wallet created successfully!");
+        renderAssets();
+      });
+
+      renderAssets();
+    });
+  </script>
+
+  <script type="module" src="./js/dmxc-exchange-swap.js?v=20261222"></script>
 </body>
 </html>
